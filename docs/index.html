@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="ForestCarbon.AI 开源遥感辅助验证静态演示">
+  <meta name="description" content="ForestCarbon.AI：林业碳汇遥感辅助验证开源参考实现，含合成数据、三角色工作台与可审计报告。">
+  <meta property="og:title" content="ForestCarbon.AI Open Demo">
+  <meta property="og:description" content="变化证据、边界检查、数据溯源与三角色报告的一条可复现链路。全部使用合成演示数据。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://huangfeihong123.github.io/forestcarbon-ai-open/">
+  <meta property="og:image" content="https://huangfeihong123.github.io/forestcarbon-ai-open/assets/roles.png">
+  <meta name="twitter:card" content="summary_large_image">
   <title>ForestCarbon.AI Open Demo</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="synthetic.css">
 </head>
 <body>
   <header class="hero">
-    <nav><strong>🌲 ForestCarbon.AI Open</strong><a href="#evidence">变化证据</a><a href="#roles">角色页面</a><a href="#data">演示数据</a></nav>
+    <nav><strong>🌲 ForestCarbon.AI Open</strong><a href="#evidence">变化证据</a><a href="#roles">角色页面</a><a href="#data">演示数据</a><a href="#ecosystem">开源项目</a><a href="https://github.com/huangfeihong123/forestcarbon-ai-open">GitHub ↗</a></nav>
     <div class="hero-inner">
-      <div><span class="badge">OPEN SOURCE · SYNTHETIC DATA</span><h1>林业碳汇遥感<br><em>辅助验证参考实现</em></h1><p>把变化检测、边界检查、数据溯源与多角色报告放进一条可复现链路。</p><div class="actions"><a class="primary" href="#evidence">查看演示</a><a href="data/forest_plots.csv">下载合成 CSV</a></div></div>
+      <div><span class="badge">OPEN SOURCE · SYNTHETIC DATA</span><h1>林业碳汇遥感<br><em>辅助验证参考实现</em></h1><p>把变化检测、边界检查、数据溯源与多角色报告放进一条可复现链路。</p><div class="actions"><a class="primary" href="#evidence">查看演示</a><a href="data/forest_plots.csv">下载合成 CSV</a><a href="https://github.com/huangfeihong123/forestcarbon-ai-open">查看源码</a></div></div>
       <div class="orbit"><div>🛰<b>卫星遥感</b><small>变化与边界</small></div><div>🧭<b>靶向复核</b><small>疑点与路线</small></div><div>📄<b>报告工厂</b><small>留痕与声明</small></div></div>
     </div>
     <p class="notice">所有项目、坐标、指标和结果均为合成演示，不代表真实客户、生产精度或法定核查结论。</p>
@@ -23,8 +29,9 @@
     <section id="data"><div class="head"><span>03 · 数据可追溯</span><h2>演示数据也要讲清来源和限制</h2></div><div class="two"><div class="panel"><h3>数据源清单</h3><div id="sources"></div></div><div class="panel code"><h3>下载与复现</h3><p><a href="data/forest_plots.csv">forest_plots.csv</a> · 12 个合成样地</p><p><a href="data/project_boundary.geojson">project_boundary.geojson</a> · 合成边界</p><p><a href="data/dashboard.json">dashboard.json</a> · 页面数据</p><pre>cd backend
 pip install -e '.[dev]'
 PYTHONPATH=. uvicorn app.main:app</pre></div></div></section>
+    <section id="ecosystem"><div class="head"><span>04 · 开源项目组合</span><h2>从遥感核查到工业智能与模型安全</h2></div><div class="role-grid project-grid"><article><b>🌲 当前项目</b><h3>ForestCarbon.AI Open</h3><p>林业碳汇遥感辅助验证、合规与报告参考实现。</p><a href="https://github.com/huangfeihong123/forestcarbon-ai-open">Star / Fork ↗</a></article><article><b>⚙️ 工业智能</b><h3>Industrial PHM OpenLab</h3><p>固定种子合成数据驱动的预测性维护教学与只读演示。</p><a href="https://github.com/huangfeihong123/industrial-phm-openlab">查看项目 ↗</a></article><article><b>🛡 模型安全</b><h3>Qwen3Guard CN Control</h3><p>中文安全护栏的迁移、校准边界与评估参考实现。</p><a href="https://github.com/huangfeihong123/qwen3guard-cn-control-s100">查看项目 ↗</a></article></div></section>
   </main>
-  <footer>Apache-2.0 · 辅助验证工具，不替代地面实测和法定审定核查。</footer>
+  <footer>Apache-2.0 · 辅助验证工具，不替代地面实测和法定审定核查。<br><a href="https://github.com/huangfeihong123/forestcarbon-ai-open">源码与贡献指南</a></footer>
   <script src="data/demo-data.js"></script><script src="app.js"></script>
 </body>
 </html>
