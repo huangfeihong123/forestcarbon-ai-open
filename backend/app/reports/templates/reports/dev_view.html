@@ -1,0 +1,95 @@
+{% extends "base_report.html" %}
+
+{# 主题色由 context 注入：绿色业务风格（multiview._THEME["dev"]）#}
+{% block report_title %}林业碳汇项目遥感合规核查报告{% endblock %}
+
+{% block custom_style %}
+/* 开发版专属样式 */
+.checklist { list-style: none; padding: 0; }
+.checklist li {
+    padding: 6px 0 6px 28px;
+    position: relative;
+}
+.checklist li::before {
+    content: "☑";
+    position: absolute;
+    left: 0;
+    color: #2d6a4f;
+    font-size: 14pt;
+}
+.checklist li.missing::before {
+    content: "⚠";
+    color: #b8860b;
+}
+.checklist li.missing { color: #856404; }
+
+.info-box {
+    background: #e8f5e9;
+    border-left: 4px solid #2d6a4f;
+    mso-border-left-alt: 4px solid #2d6a4f;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+.verdict-box {
+    padding: 20px 24px;
+    border-radius: 8px;
+    text-align: center;
+    margin: 16px 0;
+}
+.verdict-pass {
+    background: #e8f5e9;
+    border: 2px solid #2d6a4f;
+    mso-border-alt: 2px solid #2d6a4f;
+}
+.verdict-pass .big { font-size: 28pt; font-weight: bold; color: #1b4332; }
+.verdict-warn {
+    background: #fff8e1;
+    border: 2px solid #b8860b;
+    mso-border-alt: 2px solid #b8860b;
+}
+.verdict-warn .big { font-size: 28pt; font-weight: bold; color: #b8860b; }
+
+.cover .badge {
+    display: inline-block;
+    background: #2d6a4f;
+    color: #fff;
+    padding: 4px 20px;
+    border-radius: 20px;
+    font-size: 11pt;
+    margin-top: 12px;
+}
+{% endblock %}
+
+{% block main_content %}
+<!-- 封面页 -->
+<div class="page cover">
+    <div class="logo">Forest<span>Carbon</span>.AI</div>
+    <div class="title-main">林业碳汇项目<br>遥感合规核查报告</div>
+    <div class="title-sub">
+        {% if report_mode == 'doe_full' %}
+        可提交版 · 内置DOE审查预判
+        {% else %}
+        项目备案申报版
+        {% endif %}
+    </div>
+    <div class="divider"></div>
+    <div class="info">
+        <strong>项目名称：</strong>{{ project.name }}<br>
+        <strong>项目业主：</strong>{{ project.owner }}<br>
+        <strong>方法学：</strong>{{ project.methodology }}<br>
+        <strong>评估时相：</strong>{{ project.time_range }}<br>
+        <strong>报告编号：</strong>{{ report.id }}<br>
+        <strong>报告日期：</strong>{{ report.date }}
+    </div>
+    {% if report_mode == 'doe_full' %}
+    <div class="badge">✅ 已内置DOE审查预判逻辑</div>
+    {% endif %}
+    <div class="footer-note">
+        ⚠️ 标记为【待核实】的项需由现场确认后生效。
+    </div>
+</div>
+
+{% include "_evidence_body.html" %}
+{% endblock %}

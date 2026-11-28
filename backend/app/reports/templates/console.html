@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>ForestCarbon DOE 智能核查工作台</title>
+  <!-- 字体本地系统栈：不外链 Google Fonts（离线/等保可用）-->
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-hover: #14b8a6;
+      --primary-glow: rgba(20, 184, 166, 0.15);
+      --bg: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0f1c2c 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #2dd4bf, #0284c7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      border-color: rgba(20, 184, 166, 0.3);
+      box-shadow: 0 10px 40px rgba(20, 184, 166, 0.05);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #2dd4bf;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-upload-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .file-upload-trigger:hover {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(13, 148, 136, 0.05);
+    }
+
+    .file-selected-name {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--success);
+      display: none;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #0e7490 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-hover) 0%, #06b6d4 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(51, 65, 85, 0.4);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(51, 65, 85, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success) 0%, #065f46 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #34d399 0%, #047857 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .output-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .output-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: #040810;
+      color: #a7f3d0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      min-height: 250px;
+      max-height: 480px;
+      overflow-y: auto;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Dynamic visual blocks */
+    .summary-widget {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: none;
+    }
+
+    .widget-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+
+    .waypoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .waypoint-card {
+      background: rgba(30, 41, 59, 0.4);
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+    }
+
+    .waypoint-card.high {
+      border-left-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .waypoint-card.medium {
+      border-left-color: var(--warning);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .waypoint-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .waypoint-index {
+      color: #38bdf8;
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .badge-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge-medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    .data-sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .source-pill {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .source-pill h4 {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .source-pill p {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ForestCarbon DOE 智能核查工作台</h1>
+      <p>面向指定方法学的空间边界安全审计与生物量代表性评估系统</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <div class="panel-section">
+        <!-- Card 1: Boundary Guard -->
+        <div class="card">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield"><path d="M20 13c0 5-3.5 7.5-7.66 9.7a1 1 0 0 1-.68 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 .76-.97l8-2a1 1 0 0 1 .48 0l8 2A1 1 0 0 1 20 6z"/></svg>
+            边界卫士 Lite 审计核查
+          </h2>
+
+          <div class="form-group">
+            <label for="projectName">项目名称</label>
+            <input type="text" id="projectName" value="demo-project">
+          </div>
+
+          <div class="form-group">
+            <label for="strictnessMode">严格程度策略</label>
+            <select id="strictnessMode">
+              <option value="standard" selected>Standard (CCER 主配置 / 包含完整审计附件)</option>
+              <option value="lite">Lite (简版模式 / 仅提示中高风险异常)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="featureExportFile">遥感特征提取汇总文件</label>
+            <input type="text" id="featureExportFile" value="data/templates/boundary_guard_features.json">
+          </div>
+
+          <div class="form-group">
+            <label for="planningLayerFile">历史规划与土地利用文件 (人工比对)</label>
+            <input type="text" id="planningLayerFile" value="data/templates/planning_layer_placeholder.json">
+          </div>
+
+          <div class="form-group">
+            <label for="roadExclusionFile">3米宽度道路剔除文件 (人工比对)</label>
+            <input type="text" id="roadExclusionFile" value="data/templates/road_exclusions_placeholder.json">
+          </div>
+
+          <div class="form-group">
+            <label for="outputHtmlFile">静态报告输出路径</label>
+            <input type="text" id="outputHtmlFile" value="artifacts/reports/console_demo_report.html">
+          </div>
+
+          <div class="button-group">
+            <button class="btn btn-primary" onclick="runBoundaryGuard()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              生成边界报告
+            </button>
+            <button class="btn btn-secondary" onclick="dispatchBoundaryGuard()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              异步加入队列
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Carbon Eye Pack -->
+        <div class="card">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+            碳眼核验包评估
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+            请上传现场调查样地 CSV 文件，以进行代表性审核及生态区生物量交叉验证。
+          </p>
+
+          <div class="form-group">
+            <label>1. 样地 CSV 数据集 (plot_id, lat, lon, forest_type, agb_mg_ha...)</label>
+            <label class="file-upload-trigger" for="plotsFileInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>选择本地 CSV 文件...</span>
+            </label>
+            <input type="file" id="plotsFileInput" accept=".csv" onchange="fileSelected('plotsFileInput', 'plotsFileName')">
+            <div id="plotsFileName" class="file-selected-name"></div>
+          </div>
+
+          <div class="form-group">
+            <label>2. 匹配 GEDI 遥感观测锚点数据 (可选)</label>
+            <label class="file-upload-trigger" for="gediFileInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>选择 GEDI JSON 文件...</span>
+            </label>
+            <input type="file" id="gediFileInput" accept=".json" onchange="fileSelected('gediFileInput', 'gediFileName')">
+            <div id="gediFileName" class="file-selected-name"></div>
+          </div>
+
+          <button class="btn btn-success" style="width: 100%; margin-top: 16px;" onclick="runCarbonEye()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            启动碳眼交叉反演评估
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Outputs -->
+      <div class="output-section">
+        <div class="card" style="flex-grow: 1; display: flex; flex-direction: column;">
+          <div class="output-header">
+            <h2>工作台状态 & 终端日志</h2>
+            <div class="output-tabs">
+              <button class="tab-btn active" onclick="switchOutputTab('log')">日志输出</button>
+              <button class="tab-btn" onclick="loadRuns()">最近运行</button>
+              <button class="tab-btn" onclick="loadSources()">可用数据源</button>
+            </div>
+          </div>
+
+          <pre id="output">等待指令下发。请点击左侧面板生成报告或加载数据源。</pre>
+
+          <!-- Route Suggestion Result Box -->
+          <div id="routesWidget" class="summary-widget">
+            <div class="widget-title">智能路径规划结果 (Greedy TSP 排序)</div>
+            <div class="waypoint-list" id="waypointList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Carbon Eye summary Result Box -->
+          <div id="carbonEyeWidget" class="summary-widget">
+            <div class="widget-title">碳眼交叉反演分析摘要</div>
+            <div class="data-sources-grid" id="carbonEyeGrid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; display: flex; gap: 10px;">
+            <button class="btn btn-secondary" style="flex: 1;" onclick="loadRoutes()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              规划巡查最优路线
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fileSelected(inputId, labelId) {
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      if (input.files && input.files[0]) {
+        label.textContent = "已选中文件: " + input.files[0].name;
+        label.style.display = "block";
+      } else {
+        label.style.display = "none";
+      }
+    }
+
+    function switchOutputTab(tab) {
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    async function runBoundaryGuard() {
+      switchOutputTab('log');
+      const projectName = document.getElementById('projectName').value;
+      const payload = {
+        project_name: projectName,
+        boundary_file: 'data/templates/project_boundary.geojson',
+        strictness_mode: document.getElementById('strictnessMode').value,
+        feature_export_file: document.getElementById('featureExportFile').value,
+        planning_layer_file: document.getElementById('planningLayerFile').value,
+        road_exclusion_file: document.getElementById('roadExclusionFile').value,
+        output_html_file: document.getElementById('outputHtmlFile').value
+      };
+
+      document.getElementById('output').textContent = "正在汇总遥感特征并渲染安全审计报告，请稍候...";
+      document.getElementById('routesWidget').style.display = 'none';
+      document.getElementById('carbonEyeWidget').style.display = 'none';
+
+      try {
+        const response = await fetch(`/projects/${projectName}/boundary-check/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+      } catch (err) {
+        document.getElementById('output').textContent = "运行失败: " + err.message;
+      }
+    }
+
+    async function dispatchBoundaryGuard() {
+      switchOutputTab('log');
+      const projectName = document.getElementById('projectName').value;
+      const payload = {
+        project_name: projectName,
+        boundary_file: 'data/templates/project_boundary.geojson',
+        baseline_start: '2023-05-01',
+        baseline_end: '2023-09-30',
+        monitoring_start: '2024-05-01',
+        monitoring_end: '2024-09-30',
+        strictness_mode: document.getElementById('strictnessMode').value,
+        feature_export_file: document.getElementById('featureExportFile').value,
+        planning_layer_file: document.getElementById('planningLayerFile').value,
+        road_vector_file: document.getElementById('roadExclusionFile').value
+      };
+
+      document.getElementById('output').textContent = "正在分发异步处理长任务...";
+      document.getElementById('routesWidget').style.display = 'none';
+      document.getElementById('carbonEyeWidget').style.display = 'none';
+
+      try {
+        const response = await fetch(`/projects/${projectName}/boundary-check/jobs/dispatch`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+      } catch (err) {
+        document.getElementById('output').textContent = "队列分发失败: " + err.message;
+      }
+    }
+
+    async function loadRuns() {
+      switchOutputTab('runs');
+      const projectName = document.getElementById('projectName').value;
+      document.getElementById('output').textContent = "正在加载最近运行记录...";
+      try {
+        const response = await fetch(`/projects/${projectName}/runs`);
+        document.getElementById('output').textContent = JSON.stringify(await response.json(), null, 2);
+      } catch (err) {
+        document.getElementById('output').textContent = "加载运行记录失败: " + err.message;
+      }
+    }
+
+    async function loadSources() {
+      switchOutputTab('sources');
+      document.getElementById('output').textContent = "正在探查公开数据源连通性及可用时间窗...";
+      try {
+        const response = await fetch('/projects/data-sources/public');
+        document.getElementById('output').textContent = JSON.stringify(await response.json(), null, 2);
+      } catch (err) {
+        document.getElementById('output').textContent = "探查数据源失败: " + err.message;
+      }
+    }
+
+    async function loadRoutes() {
+      const projectName = document.getElementById('projectName').value;
+      const strictnessMode = document.getElementById('strictnessMode').value;
+      const featureExportFile = document.getElementById('featureExportFile').value;
+
+      document.getElementById('output').textContent = "正在规划巡查最佳路线 (TSP)...";
+      document.getElementById('routesWidget').style.display = 'none';
+
+      try {
+        const url = `/projects/${projectName}/routes?strictness_mode=${strictnessMode}&feature_export_file=${encodeURIComponent(featureExportFile)}`;
+        const response = await fetch(url);
+        const result = await response.json();
+
+        document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+
+        // Populate Waypoints
+        const listDiv = document.getElementById('waypointList');
+        listDiv.innerHTML = '';
+        if (result.waypoints && result.waypoints.length > 0) {
+          result.waypoints.forEach(wp => {
+            const card = document.createElement('div');
+            card.className = `waypoint-card ${wp.risk_level}`;
+            card.innerHTML = `
+              <div class="waypoint-meta">
+                <span class="waypoint-index">途径点 #${wp.waypoint_index} (斑块: ${wp.anomaly_id})</span>
+                <span class="badge badge-${wp.risk_level}">${wp.risk_level.toUpperCase()} 风险</span>
+              </div>
+              <div style="font-weight: 500; margin-bottom: 2px;">坐标: (${wp.lat}, ${wp.lon})</div>
+              <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">建议：${wp.recommended_action}</div>
+            `;
+            listDiv.appendChild(card);
+          });
+          document.getElementById('routesWidget').style.display = 'block';
+        } else {
+          listDiv.innerHTML = '<div style="color: var(--text-muted);">暂无需要实地核查的高/中风险异常斑块。</div>';
+          document.getElementById('routesWidget').style.display = 'block';
+        }
+      } catch (err) {
+        document.getElementById('output').textContent = "规划路线失败: " + err.message;
+      }
+    }
+
+    async function runCarbonEye() {
+      const projectName = document.getElementById('projectName').value;
+      const strictnessMode = document.getElementById('strictnessMode').value;
+      const plotsInput = document.getElementById('plotsFileInput').files[0];
+      const gediInput = document.getElementById('gediFileInput').files[0];
+
+      if (!plotsInput) {
+        alert("请先选择样地 CSV 文件数据集！");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("project_name", projectName);
+      formData.append("strictness_mode", strictnessMode);
+      formData.append("plots_file", plotsInput);
+      if (gediInput) {
+        formData.append("gedi_file", gediInput);
+      }
+
+      document.getElementById('output').textContent = "正在上传样地并调用生态路由器模型反演分析...";
+      document.getElementById('carbonEyeWidget').style.display = 'none';
+
+      try {
+        const response = await fetch(`/projects/${projectName}/carbon-eye/run`, {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+
+        document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+
+        // Populate Carbon Eye Widget
+        const grid = document.getElementById('carbonEyeGrid');
+        const summary = result.summary;
+        grid.innerHTML = `
+          <div class="source-pill">
+            <h4>样地总数</h4>
+            <p>${summary.plot_count}</p>
+          </div>
+          <div class="source-pill">
+            <h4>代表性评价</h4>
+            <p style="color: ${summary.representativeness_status === 'good' ? 'var(--success)' : 'var(--warning)'}">${summary.representativeness_status.toUpperCase()}</p>
+          </div>
+          <div class="source-pill">
+            <h4>生态区路由器</h4>
+            <p style="font-size: 0.8rem;">${summary.eco_region}</p>
+          </div>
+          <div class="source-pill">
+            <h4>匹配模型状态</h4>
+            <p style="font-size: 0.75rem; color: #38bdf8;">${summary.model_status_label}</p>
+          </div>
+          <div class="source-pill">
+            <h4>反演精度 R²</h4>
+            <p>${summary.r2}</p>
+          </div>
+          <div class="source-pill">
+            <h4>RMSE / Bias</h4>
+            <p style="font-size: 0.8rem;">${summary.rmse} / ${summary.bias}</p>
+          </div>
+          <div class="source-pill" style="grid-column: span 2;">
+            <h4>AGB 95% 置信区间 (mg/ha)</h4>
+            <p style="color: #fb923c;">[${summary.agb_confidence_interval_low}, ${summary.agb_confidence_interval_high}]</p>
+          </div>
+        `;
+        document.getElementById('carbonEyeWidget').style.display = 'block';
+      } catch (err) {
+        document.getElementById('output').textContent = "运行碳眼核验失败: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

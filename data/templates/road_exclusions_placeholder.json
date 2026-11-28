@@ -1,0 +1,17 @@
+{
+  "project_name": "demo-project",
+  "exclusions": [
+    {
+      "segment_id": "R-001",
+      "width_m": 4.2,
+      "source": "manual-edit",
+      "action": "exclude"
+    },
+    {
+      "segment_id": "R-002",
+      "width_m": 3.5,
+      "source": "manual-edit",
+      "action": "exclude"
+    }
+  ]
+}

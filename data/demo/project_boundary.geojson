@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "name": "synthetic-demo-boundary",
+  "synthetic": true,
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "project_id": "DEMO-FOREST-001",
+        "name": "合成林业碳汇演示区",
+        "synthetic": true,
+        "area_ha_demo": 1280
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[100.0, 30.0], [100.02, 30.0], [100.02, 30.015], [100.0, 30.015], [100.0, 30.0]]]
+      }
+    }
+  ]
+}

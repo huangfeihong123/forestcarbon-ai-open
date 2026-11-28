@@ -1,0 +1,59 @@
+# ForestCarbon.AI 本地 conda 开发环境（完整栈）
+# 创建：  conda env create -f environment.yml
+# 激活：  conda activate forestcarbon
+# 安装本包（可编辑）：  pip install -e ./backend
+#
+# 用 conda 而非纯 pip 的关键原因：rasterio/geopandas 依赖 GDAL/GEOS/PROJ 等
+# C 库，conda-forge 预编译好，免去本地编译地狱。
+name: forestcarbon
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  # ---- 科学计算 / 地理空间（接入层 app/ingest 需要）----
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - shapely
+  - pyproj
+  - geopandas
+  - rasterio            # 真实 GeoTIFF 读取（替换演示用 .npz）
+  - gdal
+  # ---- 机器学习底座（碳眼引擎）----
+  - scikit-learn
+  # 注意：catboost 移到下方 pip 段安装。原因：conda-forge 的 catboost 是针对
+  # conda numpy 的 ABI 编译的，而 pip 段的 torch/terratorch 会把 numpy 升级到
+  # pypi 版，导致 conda-catboost 报 "numpy.dtype size changed" 而静默降级。
+  # 放 pip 段可保证 catboost wheel 在 numpy 定版后安装，ABI 一致。
+  - shap
+  - matplotlib
+  # ---- 后端服务 ----
+  - fastapi
+  - uvicorn
+  - pydantic>=2
+  - jinja2
+  - python-multipart
+  - requests
+  # ---- 空间数据库（PostGIS）----
+  - sqlalchemy>=2
+  - geoalchemy2
+  - psycopg            # psycopg v3
+  # ---- 报告工厂 PDF ----
+  - weasyprint
+  - pandoc              # HTML→真 .docx（部署环境同步）
+  # ---- 测试 ----
+  - pytest
+  # ---- 遥感大模型底座（CPU 版 torch；GPU 见下方说明）----
+  - pytorch
+  - pip:
+      - "catboost>=1.2.10"  # 在 numpy 定版后装 wheel，规避 conda-catboost ABI 冲突
+      - "xgboost>=2.0"      # 备选梯度提升后端（algo=xgboost）；pip wheel 兼容 numpy2，ABI 干净
+      - terratorch          # Prithvi-EO-2.0 官方微调框架（仅 pip）
+      - transformers        # OlmoEarth
+      - earthaccess         # NASA Earthdata / GEDI 拉取
+      - earthengine-api     # GEE 在线接入（真实数据；需服务账号 + 项目授权）
+      - onnxruntime         # 国产底座（坤元/BlueSky）ONNX 推理
+# GPU 用户：删除上面的 - pytorch，改用官方命令安装 CUDA 版，例如
+#   conda install pytorch pytorch-cuda=12.1 -c pytorch -c nvidia

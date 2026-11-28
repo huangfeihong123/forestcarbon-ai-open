@@ -1,0 +1,114 @@
+/* ForestCarbon.AI 官网 — 设计系统
+   离线/等保友好：不外链字体/CDN，纯系统字体栈。 */
+:root {
+  --forest-900: #0b1f16;
+  --forest-800: #10301f;
+  --forest-700: #16452c;
+  --forest-600: #1f6b41;
+  --forest-500: #2f9e5f;
+  --forest-400: #4bbd7d;
+  --forest-300: #7fd5a3;
+  --leaf: #a3e635;
+  --sky-600: #0e7490;
+  --sky-400: #22d3ee;
+  --amber: #d97706;
+  --danger: #dc2626;
+
+  --ink-900: #0f1a14;
+  --ink-700: #33443b;
+  --ink-500: #5b6b62;
+  --ink-400: #7d8b82;
+  --line: #e2e8e4;
+  --bg: #ffffff;
+  --bg-soft: #f5f8f6;
+  --bg-mint: #eef6f0;
+
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 1px 2px rgba(11, 31, 22, 0.06), 0 4px 12px rgba(11, 31, 22, 0.05);
+  --shadow-md: 0 8px 30px rgba(11, 31, 22, 0.12);
+  --maxw: 1160px;
+  --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, Menlo, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  color: var(--ink-900);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+ul { list-style: none; }
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+section { padding: 96px 0; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--forest-600); text-transform: uppercase;
+  padding: 6px 12px; border-radius: 999px; background: var(--bg-mint);
+  border: 1px solid var(--forest-300);
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.2; margin: 18px 0 14px; color: var(--ink-900);
+}
+.section-lede {
+  font-size: 17px; color: var(--ink-500); max-width: 720px; line-height: 1.7;
+}
+.section-head { margin-bottom: 52px; }
+
+.grid { display: grid; gap: 22px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.card {
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 30px;
+  box-shadow: var(--shadow-sm); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--forest-300); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 15px; padding: 13px 24px;
+  border-radius: 999px; cursor: pointer; border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn-primary { background: var(--forest-500); color: #fff; box-shadow: 0 6px 20px rgba(47, 158, 95, 0.35); }
+.btn-primary:hover { background: var(--forest-600); transform: translateY(-2px); }
+.btn-ghost { background: transparent; color: #eafff2; border-color: rgba(255, 255, 255, 0.3); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.btn-outline { background: #fff; color: var(--forest-700); border-color: var(--forest-300); }
+.btn-outline:hover { background: var(--bg-mint); }
+
+.badge {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+}
+.badge-live { background: #dcfce7; color: #166534; }
+.badge-honest { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+
+.mono { font-family: var(--mono); }
+
+@media (max-width: 900px) {
+  section { padding: 68px 0; }
+  .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}

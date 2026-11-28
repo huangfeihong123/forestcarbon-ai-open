@@ -1,0 +1,23 @@
+{
+  "schema": "forestcarbon.demo.dashboard.v1",
+  "synthetic": true,
+  "project": "合成林业碳汇演示项目",
+  "period": "2023-05 至 2024-09（演示）",
+  "kpis": {
+    "area_ha": 1280,
+    "grid_cells": 1200,
+    "anomalies": 8,
+    "high_risk": 2
+  },
+  "anomalies": [
+    {"id": "DEMO-A01", "type": "植被指数下降", "risk": "high", "delta_ndvi": -0.31, "action": "建议外业复核"},
+    {"id": "DEMO-A02", "type": "疑似裸地新增", "risk": "high", "delta_ndvi": -0.27, "action": "核查土地扰动"},
+    {"id": "DEMO-A03", "type": "林缘变化", "risk": "medium", "delta_ndvi": -0.18, "action": "比对边界资料"},
+    {"id": "DEMO-A04", "type": "物候差异", "risk": "low", "delta_ndvi": -0.08, "action": "下一时相复核"}
+  ],
+  "data_sources": [
+    {"name": "Sentinel-2 示例", "role": "光学变化", "license": "用户自行获取并遵守 Copernicus 条款"},
+    {"name": "Sentinel-1 示例", "role": "雷达辅助", "license": "用户自行获取并遵守 Copernicus 条款"},
+    {"name": "合成样地", "role": "字段与流程演示", "license": "CC0-1.0"}
+  ]
+}

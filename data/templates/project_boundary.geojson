@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "project_id": "demo-project",
+        "project_name": "Boundary Guard Demo"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [126.50, 45.20],
+            [126.80, 45.20],
+            [126.80, 45.50],
+            [126.50, 45.50],
+            [126.50, 45.20]
+          ]
+        ]
+      }
+    }
+  ]
+}

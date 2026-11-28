@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e './backend[dev]'
+      - run: PYTHONPATH=backend pytest -q backend/tests/test_auth.py backend/tests/test_boundary_base.py backend/tests/test_compliance.py backend/tests/test_multiview.py
+  frontends:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: cd web && bun install --frozen-lockfile && bun run build
+      - run: cd saas && bun install --frozen-lockfile && bun run build

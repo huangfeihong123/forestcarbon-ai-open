@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="ForestCarbon.AI 开源遥感辅助验证静态演示">
+  <title>ForestCarbon.AI Open Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="synthetic.css">
+</head>
+<body>
+  <header class="hero">
+    <nav><strong>🌲 ForestCarbon.AI Open</strong><a href="#evidence">变化证据</a><a href="#roles">角色页面</a><a href="#data">演示数据</a></nav>
+    <div class="hero-inner">
+      <div><span class="badge">OPEN SOURCE · SYNTHETIC DATA</span><h1>林业碳汇遥感<br><em>辅助验证参考实现</em></h1><p>把变化检测、边界检查、数据溯源与多角色报告放进一条可复现链路。</p><div class="actions"><a class="primary" href="#evidence">查看演示</a><a href="data/forest_plots.csv">下载合成 CSV</a></div></div>
+      <div class="orbit"><div>🛰<b>卫星遥感</b><small>变化与边界</small></div><div>🧭<b>靶向复核</b><small>疑点与路线</small></div><div>📄<b>报告工厂</b><small>留痕与声明</small></div></div>
+    </div>
+    <p class="notice">所有项目、坐标、指标和结果均为合成演示，不代表真实客户、生产精度或法定核查结论。</p>
+  </header>
+  <main>
+    <section id="evidence"><div class="head"><span>01 · 演示仪表盘</span><h2>先看到风险，再决定去哪里核查</h2></div><div id="kpis" class="kpis"></div><div class="two"><figure><div class="synthetic-map" role="img" aria-label="纯合成变化证据示意图"><i></i><i></i><i></i><strong>合成边界 · 非真实影像</strong></div><figcaption>纯合成界面示意：边界与疑点标注，不含客户或真实项目影像</figcaption></figure><div class="panel"><h3>疑点清单</h3><table><thead><tr><th>ID</th><th>类型</th><th>风险</th><th>ΔNDVI</th><th>动作</th></tr></thead><tbody id="anomalies"></tbody></table></div></div></section>
+    <section id="roles"><div class="head"><span>02 · 三种用户视角</span><h2>同一份证据，三种交付方式</h2></div><div class="role-grid"><article><b>🌲 项目业主</b><h3>管理摘要</h3><p>看项目风险、疑点数量和需补材料。</p></article><article><b>🏢 开发公司</b><h3>申报自检</h3><p>按方法学逐条展示可核与待确认项。</p></article><article><b>🛡 DOE</b><h3>证据工作台</h3><p>查看影像、参数、疑点和完整留痕。</p></article></div><div class="gallery"><img src="assets/roles.png" alt="角色工作台"><div class="report-mock"><span>DEMO REPORT</span><h3>合成项目遥感辅助验证报告</h3><p>项目：SYNTHETIC-FOREST-001</p><p>结论：发现 2 个高风险演示疑点，建议人工复核。</p><small>不替代法定审定、核查或地面实测。</small></div></div></section>
+    <section id="data"><div class="head"><span>03 · 数据可追溯</span><h2>演示数据也要讲清来源和限制</h2></div><div class="two"><div class="panel"><h3>数据源清单</h3><div id="sources"></div></div><div class="panel code"><h3>下载与复现</h3><p><a href="data/forest_plots.csv">forest_plots.csv</a> · 12 个合成样地</p><p><a href="data/project_boundary.geojson">project_boundary.geojson</a> · 合成边界</p><p><a href="data/dashboard.json">dashboard.json</a> · 页面数据</p><pre>cd backend
+pip install -e '.[dev]'
+PYTHONPATH=. uvicorn app.main:app</pre></div></div></section>
+  </main>
+  <footer>Apache-2.0 · 辅助验证工具，不替代地面实测和法定审定核查。</footer>
+  <script src="data/demo-data.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "features": [
+    {
+      "id": "A-001",
+      "optical_change": 0.42,
+      "sar_change": 0.88,
+      "optical_coverage": 0.18,
+      "near_road": true,
+      "lat": 45.305,
+      "lon": 126.620
+    },
+    {
+      "id": "A-002",
+      "optical_change": 0.53,
+      "sar_change": 0.44,
+      "optical_coverage": 0.61,
+      "near_road": false,
+      "lat": 45.290,
+      "lon": 126.635
+    },
+    {
+      "id": "A-003",
+      "optical_change": 0.10,
+      "sar_change": 0.24,
+      "optical_coverage": 0.72,
+      "near_road": false,
+      "lat": 45.280,
+      "lon": 126.650
+    }
+  ]
+}

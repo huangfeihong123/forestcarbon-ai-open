@@ -1,0 +1,51 @@
+.synthetic-map {
+  position: relative;
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: radial-gradient(circle at 30% 35%, #9cbc79 0 8%, transparent 9%),
+    radial-gradient(circle at 68% 62%, #496e45 0 12%, transparent 13%),
+    linear-gradient(135deg, #d9e4c5, #799d69 55%, #365b3f);
+  border: 4px solid rgb(255 255 255 / 80%);
+  box-shadow: inset 0 0 0 2px #e9c85e;
+}
+.synthetic-map::after {
+  content: "";
+  position: absolute;
+  inset: 12% 15%;
+  border: 3px dashed #f6d75c;
+  clip-path: polygon(8% 15%, 78% 4%, 96% 55%, 66% 92%, 13% 82%, 0 42%);
+}
+.synthetic-map i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d84a3a;
+  border: 3px solid white;
+  z-index: 2;
+}
+.synthetic-map i:nth-child(1) { left: 32%; top: 30%; }
+.synthetic-map i:nth-child(2) { left: 67%; top: 58%; }
+.synthetic-map i:nth-child(3) { left: 52%; top: 75%; background: #f1a33c; }
+.synthetic-map strong {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 3;
+}
+.report-mock {
+  min-height: 260px;
+  padding: 38px;
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 8px solid #244f71;
+  text-align: center;
+  box-shadow: 0 16px 38px rgb(20 60 45 / 8%);
+}
+.report-mock span { letter-spacing: .15em; color: #59748a; font-size: .78rem; }
+.report-mock h3 { font-family: serif; font-size: 1.6rem; color: #244f71; margin: 28px 0; }
+.report-mock small { display: block; margin-top: 26px; color: #68746f; }

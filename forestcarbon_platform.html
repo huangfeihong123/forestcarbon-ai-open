@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ForestCarbon.AI · 林业碳汇智能核查平台（实时）</title>
+<!-- 前端依赖本地托管（离线/内网/等保环境不依赖外部 CDN；同源托管于 /platform 时经 /assets 取） -->
+<link rel="stylesheet" href="/assets/leaflet.min.css"/>
+<script src="/assets/leaflet.min.js"></script>
+<script src="/assets/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--panel2:#16223a;--line:#243352;--text:#dce6f5;--muted:#8aa0c0;
+--green:#10b981;--green2:#34d399;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI','Noto Sans SC',system-ui,sans-serif;background:
+radial-gradient(1200px 600px at 80% -10%,#16294a 0,transparent 60%),var(--bg);color:var(--text);}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 60px;}
+header.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:8px;}
+.brand{display:flex;align-items:center;gap:14px;}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#10b981,#3b82f6);
+display:grid;place-items:center;font-size:24px;box-shadow:0 6px 20px rgba(16,185,129,.35);}
+h1{font-size:1.45rem;margin:0;font-weight:700;letter-spacing:.3px;}
+.sub{color:var(--muted);font-size:.85rem;margin-top:2px;}
+.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.badge{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--line);background:var(--panel);}
+.badge.ok{color:var(--green2);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);}
+.badge.warn{color:var(--amber);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08);}
+.badge.chain{color:var(--purple);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08);}
+/* control bar */
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px;padding:14px 16px;
+background:var(--panel);border:1px solid var(--line);border-radius:14px;}
+.ctrl .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ctrl .seg button{background:transparent;color:var(--muted);border:0;padding:9px 16px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.ctrl .seg button.on{background:linear-gradient(135deg,#10b981,#3b82f6);color:#fff}
+.run{margin-left:auto;background:linear-gradient(135deg,#10b981,#3b82f6);color:#fff;border:0;border-radius:10px;
+padding:10px 22px;font-size:.9rem;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(16,185,129,.3);font-family:inherit}
+.run:disabled{opacity:.55;cursor:progress}
+.state{font-size:.82rem;color:var(--muted)}
+.state.err{color:var(--red)}
+.state.live{color:var(--green2)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--green2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.prog{width:100%;margin-top:6px;display:none}
+.prog.on{display:block}
+.prog .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog .fill{height:100%;width:0;background:linear-gradient(90deg,var(--green2),#3b82f6);border-radius:99px;transition:width .35s ease}
+.prog .lbl{font-size:.76rem;color:var(--muted);margin-top:3px}
+.reportlink{display:inline-block;margin-top:6px;margin-right:10px;padding:6px 12px;border-radius:8px;
+  background:var(--green2);color:#04160c;font-weight:700;font-size:.82rem;text-decoration:none}
+.reportlink.dl{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.uploadgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.uploadgrid label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+.uploadgrid input,.uploadgrid select{padding:7px 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);font-size:.82rem}
+button.mini{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--text);font-size:.8rem;cursor:pointer}
+.rsimgs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.rsimg{flex:1;min-width:230px}
+.rsimg .cap{font-size:.76rem;color:var(--muted);margin-bottom:4px}
+.rsimg img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.pipeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 22px;padding:16px 18px;
+background:var(--panel);border:1px solid var(--line);border-radius:16px;}
+.stage{flex:1;min-width:120px;text-align:center;padding:10px 8px;border-radius:12px;background:var(--panel2);}
+.stage .ic{font-size:20px}.stage .t{font-weight:600;font-size:.82rem;margin-top:4px}.stage .d{color:var(--muted);font-size:.7rem;margin-top:2px}
+.arrow{color:var(--blue);font-size:18px;font-weight:700;}
+.grid{display:grid;gap:18px;}
+.g2{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:repeat(3,1fr);}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr;}.pipeline{flex-direction:column}.arrow{transform:rotate(90deg)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;}
+.card h2{margin:0 0 14px;font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card h2 .pin{width:8px;height:18px;border-radius:4px;background:linear-gradient(180deg,#10b981,#3b82f6);}
+.card h2 .tag{margin-left:auto;font-size:.68rem;font-weight:700;color:var(--green2);border:1px solid rgba(16,185,129,.4);background:rgba(16,185,129,.08);padding:2px 8px;border-radius:999px}
+.src{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;
+background:var(--panel2);margin-bottom:8px;border:1px solid transparent;}
+.src .l{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+.dot.p1{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.dot.p2{background:var(--muted);box-shadow:none}
+.dot.off{background:var(--red);box-shadow:none;opacity:.6}
+.src .name{font-weight:600;font-size:.88rem}.src .kind{color:var(--muted);font-size:.72rem}
+.src .st{font-size:.74rem;color:var(--green2);font-weight:600}
+.src-gee{font-size:.8rem;font-weight:600}
+.src-gee.ok{color:var(--green2)} .src-gee.warn{color:var(--amber)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+.metric .v{font-size:1.5rem;font-weight:800}.metric .k{color:var(--muted);font-size:.7rem;margin-top:4px;text-transform:uppercase}
+.big{font-size:2.6rem;font-weight:800;background:linear-gradient(135deg,#34d399,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px}
+.tbl th,.tbl td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase}
+.bar{height:10px;border-radius:6px;background:linear-gradient(90deg,#10b981,#3b82f6)}
+.barrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.barrow .lab{width:130px;font-size:.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .barwrap{flex:1;background:var(--panel2);border-radius:6px;overflow:hidden}
+.barrow .val{width:54px;text-align:right;font-size:.76rem;color:var(--muted)}
+/* 底图瓦片走外部 OSM；离线/内网取不到瓦片时，容器底色兜底（circleMarker 标记仍照常显示） */
+#map{height:340px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+#mapoffline{display:none;font-size:.74rem;color:var(--amber);margin-top:6px}
+#mapoffline.on{display:block}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:.76rem;color:var(--muted);flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:6px}.sw{width:11px;height:11px;border-radius:50%}
+.foot{margin-top:26px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+font-size:.78rem;color:var(--muted);}
+.mono{font-family:ui-monospace,Menlo,monospace;color:var(--purple);word-break:break-all;font-size:.72rem}
+.note{font-size:.74rem;color:var(--muted);margin-top:10px;line-height:1.5}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.kpi{flex:1;min-width:90px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi .v{font-size:1.3rem;font-weight:800}.kpi .k{color:var(--muted);font-size:.68rem;margin-top:3px}
+.statusbox{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin-bottom:12px;font-size:.82rem}
+.statusbox.verified{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.07)}
+.statusbox.trial{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}
+.statusbox .h{font-weight:800;font-size:.92rem;margin-bottom:3px}
+.notelist{margin:0;padding-left:18px;font-size:.76rem;color:var(--muted);line-height:1.65}
+.notelist li.hot{color:var(--amber);font-weight:600}
+.coefrow{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.coefrow input{width:90px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit}
+.coefrow button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 14px;cursor:pointer;font-family:inherit;font-weight:600}
+.prov{font-family:ui-monospace,Menlo,monospace;font-size:.74rem;color:var(--purple)}
+/* 领域垂直分级目录（商业化 UX） */
+.domcat{display:flex;flex-direction:column;gap:16px;margin-top:14px}
+.domtier{display:flex;flex-direction:column;gap:9px}
+.domtier .tierhd{display:flex;align-items:center;gap:9px;font-size:.8rem;font-weight:700}
+.tierbadge{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:.82rem;color:#0b1220}
+.tierbadge.A{background:var(--green2)}.tierbadge.B{background:var(--amber)}.tierbadge.C{background:var(--purple)}
+.tierhd .td{color:var(--muted);font-weight:500;font-size:.76rem}
+.domgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:11px}
+.domitem{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.domitem.live{border-color:rgba(16,185,129,.42)}
+.domitem .dh{display:flex;align-items:flex-start;gap:8px}
+.domitem .dname{font-weight:700;font-size:.95rem;line-height:1.3}
+.domitem .stagepill{margin-left:auto;font-size:.64rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.dchip{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.dchip.ccer{color:var(--green2);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.07)}
+.dchip.nomethod{color:var(--amber);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.07)}
+.dchip.explore{color:var(--purple);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.07)}
+.dchip.pool{color:var(--muted)}
+.domitem .dcom{font-size:.75rem;color:var(--muted);line-height:1.5;flex:1}
+.domitem .dcta{margin-top:2px}
+.domitem .dcta button{width:100%;padding:8px;border-radius:9px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.1);color:var(--green2);font-weight:700;font-family:inherit;cursor:pointer;font-size:.82rem}
+.domitem .dcta button:hover{background:rgba(16,185,129,.18)}
+.domitem .dcta .soon{display:block;text-align:center;padding:8px;border-radius:9px;border:1px dashed var(--line);color:var(--muted);font-size:.78rem;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🌲</div>
+      <div><h1>ForestCarbon.AI 林业碳汇智能核查平台</h1>
+      <div class="sub" id="proj">实时对接后端引擎…</div></div>
+    </div>
+    <div class="badges" id="topbadges"></div>
+  </header>
+
+  <div class="note" style="margin:12px 0"><b>公开演示版：</b>内置项目、坐标、指标与结果均为合成数据，不代表真实客户、生产精度或法定核查结论。</div>
+
+  <div class="ctrl">
+    <span style="font-size:.82rem;color:var(--muted);font-weight:600">演示林场</span>
+    <div class="seg" id="dsseg">
+      <button data-ds="heilongjiang" class="on">合成林业演示区 A</button>
+      <button data-ds="puer">合成林业演示区 B</button>
+    </div>
+    <span style="font-size:.82rem;color:var(--muted);font-weight:600">数据源</span>
+    <div class="seg" id="srcseg">
+      <button data-src="local" class="on">本地代表性</button>
+      <button data-src="gee">GEE 在线真拉</button>
+    </div>
+    <button class="run" id="runbtn">▶ 运行实时核查</button>
+    <span class="state" id="state" style="width:100%;margin-top:2px"></span>
+    <div class="prog" id="prog"><div class="bar"><div class="fill" id="progfill"></div></div><div class="lbl" id="proglbl"></div></div>
+    <div style="width:100%">
+      <a id="reportlink" class="reportlink" href="#" target="_blank" rel="noopener" style="display:none">📄 查看核验报告</a>
+      <a id="reportdl" class="reportlink dl" href="#" style="display:none">⬇ 下载报告</a>
+    </div>
+  </div>
+
+  <div class="pipeline">
+    <div class="stage"><div class="ic">🛰️</div><div class="t">卫星数据源</div><div class="d">S1/S2·GEDI·ICESat-2·句芒号</div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><div class="ic">🧩</div><div class="t">多源适配层</div><div class="d">4 类标准输出</div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><div class="ic">🧠</div><div class="t">特征底座</div><div class="d" id="pl-fb">大模型/手工·自动降级</div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><div class="ic">⚙️</div><div class="t">碳眼引擎+飞轮</div><div class="d" id="pl-mb">生态区模型·留痕</div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><div class="ic">📄</div><div class="t">报告工厂</div><div class="d">PDF·存证</div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px" id="domcard">
+    <h2><span class="pin"></span>碳汇领域垂直 · 分级目录<span class="tag">多领域通用平台</span></h2>
+    <div class="note" style="margin-top:0">同一套引擎（适配→特征→碳画像→方法学→报告）可复用到多领域碳汇。<b>分级 = 技术栈复用度，≠ 精度</b>；每领域仍需当地样本飞轮。可跑的垂直点「跑变化检测证据」直接联动下方遥感证据卡。</div>
+    <div id="domcatalog" class="domcat"><div class="note">加载领域目录…</div></div>
+  </div>
+
+  <div class="card" id="uploadcard">
+    <h2><span class="pin"></span>真实项目核验 · 上传你的项目数据<span class="tag">生产工作流</span></h2>
+    <div class="note" style="margin-top:0">DOE 用<b>自己项目</b>的样地 CSV（需含 <code>lat,lon,agb_mg_ha</code> 等列）跑真实核验：上传 → 后端异步核验（多源适配→特征→飞轮→外推→存证）→ 查看/下载报告。可选挂 GEDI 足迹文件。</div>
+    <div class="uploadgrid">
+      <label>项目名<input id="up_name" type="text" placeholder="如：某某林场2024" style="min-width:180px"/></label>
+      <label>严格度<select id="up_strict"><option value="standard">standard</option><option value="lite">lite</option></select></label>
+      <label>样地 CSV<input id="up_plots" type="file" accept=".csv"/></label>
+      <label>GEDI（可选）<input id="up_gedi" type="file" accept=".geojson,.json,.csv"/></label>
+      <button class="run" id="up_btn" style="align-self:end">▶ 上传并核验</button>
+    </div>
+    <span class="state" id="up_state"></span>
+    <div class="prog" id="up_prog"><div class="bar"><div class="fill" id="up_progfill"></div></div><div class="lbl" id="up_proglbl"></div></div>
+    <div id="up_result" style="margin-top:8px"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2><span class="pin"></span>卫星数据源接入</h2>
+      <div id="sources"></div>
+    </div>
+    <div class="card">
+      <h2><span class="pin"></span>模型处理 · 生物量反演精度<span class="tag" id="livetag1">● 实时</span></h2>
+      <div class="statusbox" id="statusbox"></div>
+      <div class="metrics" id="modelmetrics"></div>
+      <div class="note" id="modelnote"></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h2><span class="pin"></span>数据飞轮 · 精度随样本累积<span class="tag">● 真跑</span></h2>
+      <canvas id="flywheel" height="190"></canvas>
+      <div class="note" id="fwnote">同生态区每个项目的样地并入累积池，模型在整个池上重训——池 11→22→32 为后端真实跑出（非写死），小样本抖动属正常。</div>
+    </div>
+    <div class="card">
+      <h2><span class="pin"></span>项目区碳储量核算</h2>
+      <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:6px">
+        <div class="big" id="co2e">—</div><div style="color:var(--muted);font-size:.8rem;padding-bottom:6px">Mg CO₂e（碳系数 <span id="cf">—</span>）</div>
+      </div>
+      <div class="kpis" id="carbonkpis"></div>
+      <table class="tbl" id="strata"></table>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h2><span class="pin"></span>变量重要性解释（可复现核查依据）</h2>
+      <div id="importance"></div>
+    </div>
+    <div class="card">
+      <h2><span class="pin"></span>边界卫士 · 疑点斑块靶向核查</h2>
+      <div class="kpis" id="bdkpis" style="margin-bottom:12px"></div>
+      <div id="map"></div>
+      <div id="mapoffline">⚠ 离线/内网：无法加载外部底图瓦片（OSM），仅显示疑点点位分布（相对位置有效）。生产内网可自建瓦片服务。</div>
+      <div class="legend">
+        <div class="lg"><span class="sw" style="background:#ef4444"></span>高风险</div>
+        <div class="lg"><span class="sw" style="background:#f59e0b"></span>中风险</div>
+        <div class="lg"><span class="sw" style="background:#10b981"></span>低风险</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px" id="rscard">
+    <h2><span class="pin"></span>遥感变化证据 · 真影像疑点标注<span class="tag">拳头功能</span></h2>
+    <div class="note" style="margin-top:0">对齐 CEC《CCER 审定/核查实施细则》§9.4「项目实施与设计文件符合性」：真 Sentinel-2 影像 NDVI 时序变化，<b>叠加项目边界（小班矢量）</b>，疑点斑块<b>标注在真影像上</b>、仅取边界内 → 靶向现场抽样。<b>辅助验证，不替代法定现场核查</b>。</div>
+    <label style="flex-direction:row;align-items:center;gap:6px;margin:8px 6px 8px 0;font-size:.82rem;color:var(--muted)">监测区
+      <select id="rs_ds" style="min-width:230px">
+        <option value="heilongjiang">合成林业演示区 A（非真实项目）</option>
+        <option value="mangrove">合成蓝碳演示区（非真实项目）</option>
+      </select></label>
+    <button class="mini" id="rsbtn" style="margin:8px 0">🛰️ 加载 demo 证据（真影像）</button>
+    <button class="mini" id="rsreportbtn" style="margin:8px 0 8px 6px;display:none">📄 生成遥感辅助验证报告</button>
+    <div class="uploadgrid" style="margin-top:6px;padding-top:8px;border-top:1px solid var(--line)">
+      <label>项目名<input id="rs_bname" type="text" placeholder="如：某某造林项目" style="min-width:150px"/></label>
+      <label>项目边界 geojson<input id="rs_bfile" type="file" accept=".geojson,.json"/></label>
+      <label>基线起<input id="rs_bstart" type="date"/></label>
+      <label>基线止<input id="rs_bend" type="date"/></label>
+      <label>监测起<input id="rs_mstart" type="date"/></label>
+      <label>监测止<input id="rs_mend" type="date"/></label>
+      <label>领域<select id="rs_domain" style="min-width:120px">
+        <option value="forestry">林业碳汇</option>
+        <option value="bluecarbon">蓝碳(红树林)</option>
+        <option value="soil">土壤有机碳</option>
+        <option value="silt_dam">淤地坝</option>
+        <option value="wetland">湿地</option></select></label>
+      <label>采购/授权凭证号<input id="rs_authref" type="text" placeholder="合同/发票/备案号" style="min-width:150px"/></label>
+      <label>项目申报数据源<input id="rs_projds" type="text" placeholder="如 地块识别:高分二号 采购HT-2024-001" style="min-width:200px"/></label>
+      <label style="flex-direction:row;align-items:center;gap:5px"><input id="rs_aff" type="checkbox"/>造林项目(查未见造林)</label>
+      <button class="run" id="rs_upbtn" style="align-self:end">▶ 用我的边界核查</button>
+    </div>
+    <span class="state" id="rsstate"></span>
+    <div class="prog" id="rs_prog"><div class="bar"><div class="fill" id="rs_progfill"></div></div><div class="lbl" id="rs_proglbl"></div></div>
+    <div id="rsimgs" class="rsimgs"></div>
+    <table class="tbl" id="rsanom" style="margin-top:10px"></table>
+    <div id="rscompliance" style="margin-top:12px"></div>
+    <div id="rspilot" style="margin-top:12px"></div>
+    <div id="rsreportlink" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2><span class="pin"></span>ICESat-2 备源近似锚点 · 系数可配置且留痕<span class="tag">Q7 本次修复</span></h2>
+    <div class="note" style="margin-top:0;margin-bottom:6px">GEDI 停采时用冠层高度 × 异速生长系数作<b>近似</b>生物量锚点占位——旧实现硬编码 <code>×5.0</code> 魔数、只标 <code>approx</code>。现改为<b>可配置系数</b>，provenance 全程打出 <code>approx,coef=k</code>；有主锚点（GEDI）时不走近似。下方为后端适配层<b>实时</b>计算：</div>
+    <div class="coefrow">
+      <span style="font-size:.82rem;color:var(--muted)">异速生长系数 coef =</span>
+      <input id="coefin" type="number" step="0.1" value="5.0"/>
+      <button id="coefbtn">重算</button>
+      <span class="state" id="coefstate"></span>
+    </div>
+    <div class="grid g2">
+      <table class="tbl" id="anchortbl"></table>
+      <div>
+        <table class="tbl" id="primarytbl"></table>
+        <div class="note" id="anchornote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2><span class="pin"></span>操作审计留痕（等保 · 全模式常开）<span class="tag">B2</span></h2>
+    <div class="note" style="margin-top:0;margin-bottom:8px">每次核验运行 / 异步任务 / 栅格导出均落审计（provenance 哈希链 + <code>audit_events</code> 表，任何存储模式常开、追加式），供合规核查。</div>
+    <button class="mini" id="auditbtn">↻ 加载最近审计事件</button>
+    <table class="tbl" id="audittbl" style="margin-top:10px"></table>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--text)">存证留痕（哈希链）</b><br/>
+    模型版本 <span class="mono" id="mver">—</span> ｜ 影像时间窗 <span id="imgwin" class="mono">—</span> ｜ 链完整性 <span id="chain" style="color:var(--green2);font-weight:700">—</span><br/>
+    存证哈希 <span class="mono" id="phash">—</span>
+    <div class="note">本页所有指标均由前端实时调用后端 FastAPI 引擎（<code>/projects/demo/carbon-eye/*</code>）真跑得出，非静态数据。</div>
+    <div class="note">⚠️ 合规声明：本平台输出为 DOE 辅助验证，法定碳汇量以地面实测为准。演示样地生物量与遥感特征为真实地理范围上的<b>代表性数据</b>（非现场实测），用于全链路与飞轮验证；接入真实样地后指标自动以实测为准。</div>
+  </div>
+</div>
+
+<script>
+const API = location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8000';
+const PROJ = 'demo';
+let DATASET = 'heilongjiang';
+let SOURCE = 'local';   // local=仓库代表性数据 / gee=Earth Engine 在线真拉（不可用则后端诚实降级）
+let mapObj = null, mapLayer = null, fwChart = null;
+const MAP_CENTER = {heilongjiang:[30.01,100.01], puer:[30.01,100.01]};
+
+const $ = id => document.getElementById(id);
+async function jget(path){
+  const r = await fetch(API + path);
+  if(!r.ok) throw new Error(path + ' → HTTP ' + r.status);
+  return r.json();
+}
+function setState(msg, cls){ const e=$('state'); e.className='state '+(cls||''); e.innerHTML=msg; }
+
+// ---- 数据源清单：真实反映后端各适配源 probe() 可用性 + GEE 在线状态（不再写死）----
+const KIND_ZH={optical_features:'光学',sar_features:'SAR',biomass_anchor:'生物量锚点',canopy_height:'冠层高'};
+async function renderSources(summary){
+  try{
+    const d = await jget(`/projects/${PROJ}/data-sources/status`);
+    const g = d.gee||{};
+    const geeBadge = g.available
+      ? '<span class="src-gee ok">🛰️ GEE 已连接（在线真拉可用）</span>'
+      : (g.key_configured
+          ? '<span class="src-gee warn">⚠ GEE 已配置但当前不可用：'+String(g.reason||'').slice(0,64)+'</span>'
+          : '<span class="src-gee">GEE 未配置（用本地代表性/降级）</span>');
+    const rows = (d.adapters||[]).map(a=>{
+      const cls = !a.available ? 'off' : (a.priority===0?'':(a.priority===1?'p1':'p2'));
+      const st = !a.available ? '不可用' : (a.priority===0?'主源·已接入':(a.priority===1?'备源':'补充'));
+      const kind = (KIND_ZH[a.kind]||a.kind) + (a.note?' · '+a.note:'');
+      return `<div class="src"><div class="l"><span class="dot ${cls}"></span>
+        <div><div class="name">${a.name}</div><div class="kind">${kind}</div></div></div>
+        <div class="st" style="${a.available?'':'color:var(--red)'}">${st}</div></div>`;
+    }).join('');
+    let runLine='';
+    if(summary && typeof summary==='object'){
+      const n0=(summary.notes&&summary.notes[0])||'';
+      const src = /Earth Engine 在线真拉/.test(n0)?'GEE 真拉':(/降级本地/.test(n0)?'GEE 不可用→本地降级':'本地代表性');
+      runLine = `<div class="note" style="margin-top:8px">本次运行数据源：<b>${src}</b> ｜ 数据层级 <b>${summary.data_source_level||'—'}</b></div>`;
+    }
+    $('sources').innerHTML = `<div class="note" style="margin-top:0;margin-bottom:8px">${geeBadge}</div>` + rows + runLine;
+  }catch(e){
+    $('sources').innerHTML = '<div class="note" style="color:var(--red)">数据源状态加载失败：'+(e.message||e)+'</div>';
+  }
+}
+
+function renderSummary(s){
+  $('proj').textContent = s.project_name + ' · 样地 ' + s.plot_count + ' · 林型 ' + s.forest_types.join('/');
+  const verified = s.model_status === 'verified';
+  $('topbadges').innerHTML =
+    `<span class="badge ${verified?'ok':'warn'}">● ${s.model_status_label}</span>`+
+    `<span class="badge">飞轮池 n=${s.pool_samples}</span>`+
+    `<span class="badge chain">⛓ 存证链 ${s.chain_verified?'已验证':'异常'}</span>`;
+  // status box (Q8 诚实状态)
+  const sb=$('statusbox');
+  sb.className='statusbox '+(verified?'verified':'trial');
+  sb.innerHTML = `<div class="h" style="color:${verified?'var(--green2)':'var(--amber)'}">${verified?'✅':'⚠'} ${s.model_status_label}</div>`+
+    `<div style="color:var(--muted)">${verified?'该生态区已注册且样本充足，精度为区内验证结果。':'该生态区尚未在本次隔离注册表沉淀区内模型，采用跨区迁移路由，精度有下降风险，须人工加严复核。'}</div>`+
+    `<div style="color:var(--muted);font-size:.76rem;margin-top:6px;border-top:1px solid var(--line);padding-top:6px">下方 R² 为<b>本生态区内交叉验证</b>值，非绝对精度、<b>不代表可跨区迁移</b>；小样本下绝对生物量不确定性大。<b>生物量反演在此为辅助参考/异常初筛，法定量以地面实测为准</b>；核心可信价值在遥感变化证据+靶向核查（见下方"遥感变化证据"卡）。</div>`;
+  // metrics
+  $('modelmetrics').innerHTML=
+   [['R²',s.r2,'#34d399'],['RMSE',s.rmse,'#3b82f6'],['MAE',s.mae,'#60a5fa'],['Bias',s.bias,'#a78bfa']]
+   .map(([k,v,c])=>`<div class="metric"><div class="v" style="color:${c}">${v}</div><div class="k">${k}</div></div>`).join('');
+  $('modelnote').innerHTML=
+   `模型版本 <b>${s.model_version}</b> ｜ 模型 backend <b style="color:var(--green2)">${s.model_backend}</b> ｜ 特征 backend <b style="color:var(--green2)">${s.feature_backend}</b><br/>`+
+   `项目区均值 AGB 95% 置信区间（bootstrap）：<b>${s.agb_confidence_interval_low} ~ ${s.agb_confidence_interval_high}</b> Mg/ha`;
+  $('pl-fb').textContent = '特征:'+s.feature_backend;
+  $('pl-mb').textContent = '模型:'+s.model_backend;
+  // carbon
+  $('co2e').textContent = Number(s.total_co2e_mg).toLocaleString();
+  $('cf').textContent = s.carbon_fraction;
+  $('carbonkpis').innerHTML=
+   [['总地上生物量',s.total_agb_mg+' Mg'],['总碳储量',s.total_carbon_mg+' Mg C'],['低可信单元',s.low_confidence_cells]]
+   .map(([k,v])=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  $('strata').innerHTML=
+   '<tr><th>林型</th><th>面积(ha)</th><th>均值AGB</th><th>碳储量(MgC)</th><th>CO₂e(Mg)</th></tr>'+
+   s.carbon_strata.map(x=>`<tr><td>${x.forest_type}</td><td>${x.area_ha}</td><td>${x.mean_agb_mg_ha}</td><td>${x.total_carbon_mg}</td><td>${x.total_co2e_mg}</td></tr>`).join('');
+  // importance
+  const imp = s.feature_importance.slice(0,8);
+  const mx = Math.max(...imp.map(i=>Math.abs(i.importance)))||1;
+  $('importance').innerHTML = imp.map(i=>
+   `<div class="barrow"><div class="lab">${i.feature}</div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(2,Math.abs(i.importance)/mx*100)}%"></div></div>
+    <div class="val">${i.importance}</div></div>`).join('');
+  // provenance footer
+  $('mver').textContent = s.model_version;
+  const w=s.image_time_window||{};
+  $('imgwin').textContent = (w.baseline_start||'?')+'…'+(w.monitoring_end||'?');
+  $('chain').textContent = s.chain_verified?'✓ 通过':'✗ 异常';
+  $('phash').textContent = s.provenance_hash;
+}
+
+function showProg(step,total,label){
+  $('prog').classList.add('on');
+  $('progfill').style.width = Math.round(step/total*100)+'%';
+  $('proglbl').textContent = `阶段 ${step}/${total} · ${label}`;
+}
+function hideProg(){ $('prog').classList.remove('on'); $('progfill').style.width='0'; }
+
+// SSE 实时进度：后端逐阶段推 progress 事件驱动进度条，done 收尾渲染（失败/断连诚实提示）
+function loadDataset(ds){
+  DATASET = ds;
+  $('runbtn').disabled = true;
+  showReport(null);   // 清上一次运行的报告链接
+  const srcLabel = SOURCE==='gee' ? 'GEE 在线真拉' : '本地代表性数据';
+  setState(`<span class="spin"></span>后端真跑碳眼流程（数据源：${srcLabel}${SOURCE==='gee'?'，含在线拉取，可能较慢':''}）…`,'');
+  showProg(0,8,'启动…');
+  const t0 = performance.now();
+  const url = `${API}/projects/${PROJ}/carbon-eye/demo-stream?dataset=${ds}&source=${SOURCE}`;
+  const es = new EventSource(url);
+  es.onmessage = async (e)=>{
+    let ev; try{ ev=JSON.parse(e.data); }catch{ return; }
+    if(ev.type==='progress'){ showProg(ev.step, ev.total, ev.label); return; }
+    if(ev.type==='done'){
+      es.close();
+      try{
+        const s = ev.summary;
+        renderSources(s); renderSummary(s);
+        await loadFlywheel(ds); await loadBoundary(ds);
+        const dt = ((performance.now()-t0)/1000).toFixed(1);
+        const note0 = (s.notes && s.notes[0]) || '';
+        const gee_real = /Earth Engine 在线真拉/.test(note0);
+        const gee_degraded = /降级本地/.test(note0);
+        let srcBadge = SOURCE==='gee' && gee_real ? ' · <b style="color:var(--green2)">🛰️ GEE 真拉</b>'
+          : SOURCE==='gee' && gee_degraded ? ' · <b style="color:var(--amber)">⚠ GEE 不可用已降级</b>'
+          : ' · 本地代表性数据';
+        setState(`✔ 后端真跑完成（${dt}s）：${s.plot_count} 样地 · ${s.model_backend}/${s.feature_backend} · R²=${s.r2}${srcBadge} · 报告已生成`, 'live');
+        showReport(ev.report_path);
+      }catch(err){
+        setState('✗ 结果渲染失败：'+(err&&err.message||err)+'（核验已完成，报告仍可用）','err');
+        showReport(ev.report_path);   // 渲染失败也别挡住报告
+      }finally{
+        hideProg();
+        $('runbtn').disabled = false;  // 无论如何恢复按钮，避免卡死
+      }
+      return;
+    }
+    if(ev.type==='error'){
+      es.close(); hideProg();
+      setState('✗ 后端真跑失败：'+ev.message,'err');
+      $('runbtn').disabled = false;
+    }
+  };
+  es.onerror = ()=>{
+    es.close(); hideProg();
+    setState('✗ SSE 连接失败（请确认已启动 uvicorn，并从 /platform 打开本页）','err');
+    $('runbtn').disabled = false;
+  };
+}
+
+async function loadFlywheel(ds){
+ try{
+  const fw = await jget(`/projects/${PROJ}/carbon-eye/flywheel-demo?dataset=${ds}`);
+  const pts = fw.points;
+  if(fwChart) fwChart.destroy();
+  fwChart = new Chart($('flywheel'),{type:'bar',
+   data:{labels:pts.map(p=>'项目'+p.stage+' (池'+p.pool+')'),
+    datasets:[
+     {type:'bar',label:'累积样本池 n',data:pts.map(p=>p.pool),backgroundColor:'rgba(59,130,246,.5)',yAxisID:'y',borderRadius:6},
+     {type:'line',label:'R²',data:pts.map(p=>p.r2),borderColor:'#34d399',backgroundColor:'#34d399',yAxisID:'y1',tension:.3,pointRadius:5}]},
+   options:{plugins:{legend:{labels:{color:'#dce6f5'}}},
+    scales:{x:{ticks:{color:'#8aa0c0'},grid:{color:'#243352'}},
+     y:{position:'left',ticks:{color:'#8aa0c0'},grid:{color:'#243352'},title:{display:true,text:'样本池 n',color:'#8aa0c0'}},
+     y1:{position:'right',min:0,max:1,ticks:{color:'#34d399'},grid:{drawOnChartArea:false},title:{display:true,text:'R²',color:'#34d399'}}}}});
+  $('fwnote').innerHTML = `后端把数据集切成 ${pts.length} 份模拟 ${pts.length} 个项目逐个并入同生态区累积池，每阶段在【整个池】上重训 —— 池 ${pts.map(p=>p.pool).join('→')}，R² ${pts.map(p=>p.r2).join('→')} 为<b>真跑得出</b>，小样本抖动（非严格单调）属正常。`;
+ }catch(e){ $('fwnote').innerHTML='<span style="color:var(--red)">飞轮曲线加载失败：'+(e.message||e)+'</span>'; }
+}
+
+async function loadBoundary(ds){
+ try{
+  const b = await jget(`/projects/${PROJ}/anomalies`);
+  const an = b.anomalies||[];
+  const cnt = {high:0,medium:0,low:0};
+  an.forEach(a=>cnt[a.risk_level]=(cnt[a.risk_level]||0)+1);
+  $('bdkpis').innerHTML=[['疑点斑块',an.length],['高风险',cnt.high||0],['中风险',cnt.medium||0]]
+   .map(([k,v])=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  const col={high:'#ef4444',medium:'#f59e0b',low:'#10b981'};
+  const c = MAP_CENTER[ds]||[45.31,127.58];
+  if(!mapObj){
+    mapObj = L.map('map',{scrollWheelZoom:false}).setView(c,12);
+    // 底图瓦片走外部 OSM；取不到（离线/内网）则显示兜底提示，标记不受影响
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OSM'})
+      .on('tileerror',()=>{ $('mapoffline').classList.add('on'); })
+      .on('tileload',()=>{ $('mapoffline').classList.remove('on'); })
+      .addTo(mapObj);
+  }else{ mapObj.setView(c,12); }
+  if(mapLayer) mapObj.removeLayer(mapLayer);
+  mapLayer = L.layerGroup().addTo(mapObj);
+  an.forEach(a=>{L.circleMarker([a.lat,a.lon],{radius:a.risk_level==='high'?9:a.risk_level==='medium'?7:5,
+    color:col[a.risk_level],fillColor:col[a.risk_level],fillOpacity:.75,weight:2}).addTo(mapLayer)
+    .bindPopup(`<b>${a.anomaly_id}</b> · ${a.risk_level}<br/>${a.reason||''}`);});
+ }catch(e){ $('bdkpis').innerHTML='<span style="color:var(--red)">疑点加载失败：'+(e.message||e)+'</span>'; }
+}
+
+async function loadAnchor(){
+  const coef = parseFloat($('coefin').value)||5.0;
+  $('coefstate').innerHTML='<span class="spin"></span>后端适配层计算中…';
+  try{
+    const d = await jget(`/projects/${PROJ}/carbon-eye/anchor-demo?coef=${coef}`);
+    $('anchortbl').innerHTML =
+     '<tr><th>冠层高(m)</th><th>近似生物量锚点</th><th>provenance 留痕</th></tr>'+
+     d.approx_samples.map(x=>`<tr><td>${x.canopy_h}</td><td><b>${x.biomass_anchor}</b> = ${x.canopy_h}×${d.coef}</td><td class="prov">${x.provenance}</td></tr>`).join('');
+    const p=d.with_primary_anchor;
+    $('primarytbl').innerHTML =
+     '<tr><th>对照：有主锚点(GEDI)</th><th>值</th><th>provenance</th></tr>'+
+     `<tr><td>不走近似</td><td><b>${p.biomass_anchor}</b></td><td class="prov">${p.provenance}</td></tr>`;
+    $('anchornote').innerHTML = `改 coef 即改近似锚点，且 provenance 明确打出 <code class="prov">approx,coef=${d.coef}</code> —— 杜绝隐藏魔数；有 GEDI 主锚点时 provenance 为 <code class="prov">${p.provenance}</code>，完全不经近似。`;
+    $('coefstate').innerHTML='<span style="color:var(--green2)">✔ 实时</span>';
+  }catch(e){ $('coefstate').innerHTML='<span style="color:var(--red)">失败：'+e.message+'</span>'; }
+}
+
+// ── 报告交付：把后端 report_path 变成可查看/下载的 HTTP 链接（DOE 核心交付物）──
+function showReport(reportPath){
+  const link=$('reportlink'), dl=$('reportdl');
+  if(!reportPath){ link.style.display='none'; dl.style.display='none'; return; }
+  const base = String(reportPath).split(/[\\/]/).pop();       // 取 basename
+  const url = `${API}/reports/view/${encodeURIComponent(base)}`;
+  link.href=url; link.style.display='inline-block';
+  dl.href=url+'?download=true'; dl.style.display='inline-block';
+}
+
+// ── 真实项目核验：上传 → 异步派发 → 轮询任务 → 报告 ──
+async function pollJob(jobId, onTick){
+  for(let i=0;i<600;i++){                                     // 上限 ~20 分钟
+    const r = await jget(`/projects/${PROJ}/jobs/${jobId}`);
+    onTick && onTick(r);
+    if(r.status==='completed'||r.status==='failed') return r;
+    await new Promise(res=>setTimeout(res,2000));
+  }
+  return {status:'timeout'};
+}
+async function submitUpload(){
+  const name=$('up_name').value.trim(), plots=$('up_plots').files[0];
+  if(!name){ $('up_state').innerHTML='<span style="color:var(--red)">请填项目名</span>'; return; }
+  if(!plots){ $('up_state').innerHTML='<span style="color:var(--red)">请选样地 CSV</span>'; return; }
+  const fd=new FormData();
+  fd.append('project_name',name);
+  fd.append('strictness_mode',$('up_strict').value);
+  fd.append('plots_file',plots);
+  if($('up_gedi').files[0]) fd.append('gedi_file',$('up_gedi').files[0]);
+  $('up_btn').disabled=true; $('up_result').innerHTML='';
+  $('up_state').innerHTML='<span class="spin"></span>上传并派发核验任务…';
+  $('up_prog').classList.add('on'); $('up_progfill').style.width='0'; $('up_proglbl').textContent='派发中…';
+  try{
+    const disp=await fetch(`${API}/projects/${PROJ}/carbon-eye/jobs/dispatch`,{method:'POST',body:fd});
+    if(!disp.ok) throw new Error('HTTP '+disp.status+'：'+(await disp.text()).slice(0,200));
+    const {job_id}=await disp.json();
+    $('up_state').innerHTML=`<span class="spin"></span>任务 ${job_id} 核验中（异步，后端逐阶段处理）…`;
+    // 轮询时读 job.progress 驱动进度条（后端 summarize_plots 8 阶段 + 报告 PDF 第 9 阶段）
+    const fin=await pollJob(job_id,(r)=>{
+      const p=r.progress;
+      if(p&&p.total){ $('up_progfill').style.width=Math.round(p.step/p.total*100)+'%';
+        $('up_proglbl').textContent=`阶段 ${p.step}/${p.total} · ${p.label}`; }
+    });
+    $('up_prog').classList.remove('on');
+    if(fin.status==='completed'){
+      $('up_state').innerHTML=`<span style="color:var(--green2)">✔ 核验完成（任务 ${job_id}）</span>`;
+      const base=String(fin.report_path||'').split(/[\\/]/).pop();
+      $('up_result').innerHTML = base
+        ? `<a class="reportlink" target="_blank" rel="noopener" href="${API}/reports/view/${encodeURIComponent(base)}">📄 查看报告</a>`
+          +`<a class="reportlink dl" href="${API}/reports/view/${encodeURIComponent(base)}?download=true">⬇ 下载报告</a>`
+        : '<span class="note">报告路径缺失</span>';
+    }else{
+      $('up_state').innerHTML=`<span style="color:var(--red)">✗ 核验${fin.status==='timeout'?'超时':'失败'}：${fin.error_message||''}</span>`;
+    }
+  }catch(e){
+    $('up_state').innerHTML='<span style="color:var(--red)">✗ '+e.message+'</span>';
+  }finally{ $('up_btn').disabled=false; $('up_prog').classList.remove('on'); }
+}
+
+// ── 操作审计留痕 ──
+async function loadAudit(){
+  $('auditbtn').disabled=true;
+  try{
+    const {events}=await jget(`/projects/${PROJ}/audit/events?limit=30`);
+    $('audittbl').innerHTML = '<tr><th>时间</th><th>操作</th><th>项目</th><th>详情</th></tr>'+
+      (events.length? events.map(e=>{
+        let d=''; try{ d=Object.entries(JSON.parse(e.detail_json||'{}')).map(([k,v])=>`${k}=${v}`).join(', '); }catch{}
+        return `<tr><td class="mono">${e.created_at||''}</td><td><b>${e.action}</b></td><td>${e.project_name||'—'}</td><td class="prov">${d}</td></tr>`;
+      }).join('') : '<tr><td colspan="4" class="note">暂无审计事件（先跑一次核验）</td></tr>');
+  }catch(e){ $('audittbl').innerHTML='<tr><td colspan="4" style="color:var(--red)">加载失败：'+e.message+'</td></tr>'; }
+  finally{ $('auditbtn').disabled=false; }
+}
+
+// ── 碳汇领域垂直 · 分级目录（商业化 UX，数据源=后端 /domains/catalog）──
+const TIER_DESC={A:'高复用 · 同光学/SAR/GEE 栈，直接平移',B:'中复用 · 引擎复用，需新特征层+碳库模型',C:'低复用 · 框架复用，数据栈基本新建（预研）'};
+const METH_CHIP={ccer_methodology:['ccer','CCER 方法学'],national_strategy_no_methodology:['nomethod','无全国方法学·先筛查'],exploratory:['explore','预研']};
+async function loadDomainCatalog(){
+  try{
+    const {domains}=await jget('/domains/catalog');
+    const tiers={A:[],B:[],C:[]};
+    domains.forEach(d=>tiers[d.tier].push(d));
+    const chip=(cls,txt)=>`<span class="dchip ${cls}">${txt}</span>`;
+    const item=d=>{
+      const [mc,mt]=METH_CHIP[d.methodology_status]||['','?'];
+      const pools=(d.carbon_pools||[]).slice(0,2).map(p=>chip('pool',p)).join('');
+      const cta=d.runnable
+        ? `<div class="dcta"><button data-run="${d.demo.dataset}">▶ 跑变化检测证据</button></div>`
+        : `<div class="dcta"><span class="soon">${d.methodology_status==='exploratory'?'预研中':'待接样区数据'}</span></div>`;
+      return `<div class="domitem ${d.runnable?'live':''}">
+        <div class="dh"><span class="dname">${d.name}</span><span class="stagepill">阶段${d.stage}</span></div>
+        <div class="chips">${chip(mc,mt)}${d.methodology_code?chip('','方法学 '+d.methodology_code):''}${pools}</div>
+        <div class="dcom">${d.commercial}</div>${cta}</div>`;
+    };
+    const tierBlock=t=> tiers[t].length? `<div class="domtier">
+      <div class="tierhd"><span class="tierbadge ${t}">${t}</span><span>${t} 档</span><span class="td">${TIER_DESC[t]}</span></div>
+      <div class="domgrid">${tiers[t].map(item).join('')}</div></div>` : '';
+    $('domcatalog').innerHTML=['A','B','C'].map(tierBlock).join('');
+    // 「跑变化检测证据」→ 联动遥感证据卡：选监测区 + 滚动 + 加载
+    $('domcatalog').querySelectorAll('button[data-run]').forEach(b=>{
+      b.onclick=()=>{ const ds=b.dataset.run;
+        const sel=$('rs_ds'); if(sel){ sel.value=ds; sel.dispatchEvent(new Event('change')); }
+        $('rscard').scrollIntoView({behavior:'smooth',block:'start'});
+        setTimeout(loadRSEvidence,420); };
+    });
+  }catch(e){ $('domcatalog').innerHTML='<div class="note" style="color:var(--amber)">领域目录加载失败：'+(e.message||e)+'</div>'; }
+}
+
+// ── 遥感变化证据：真影像 + NDVI 变化 + 疑点标注（任务2 拳头功能）──
+let rsToken = null;   // 上传项目的证据 cache_key（demo 为 null）
+// 遥感证据卡独立选区（与上方碳眼 DATASET 解耦：mangrove 仅有变化检测、无碳眼 demo）
+const rsDataset = () => ($('rs_ds') && $('rs_ds').value) || DATASET;
+function renderRS(d){
+  if(!d.ok){ $('rsstate').innerHTML='<span style="color:var(--amber)">遥感证据不可用：'+(d.reason||'')+'</span>'; return false; }
+  const img=(cap,b64)=>`<div class="rsimg"><div class="cap">${cap}</div><img src="data:image/png;base64,${b64}"/></div>`;
+  $('rsimgs').innerHTML =
+    img(`基线（${d.baseline.start}~${d.baseline.end}）`,d.baseline_png)+
+    img(`监测（${d.monitoring.start}~${d.monitoring.end}）`,d.monitoring_png)+
+    img('监测期 + 边界 + 疑点标注（真影像）',d.annotated_png);
+  const an=d.anomalies||[];
+  const s=d.stats||{};
+  const hasSar = an.some(a=>a.confidence && a.confidence!=='n/a');
+  const confCell=a=>{
+    if(!a.confidence||a.confidence==='n/a') return '<td class="mono">—</td>';
+    if(a.confidence==='high') return `<td style="color:var(--red)" title="光学+SAR 双降，结构性损毁">高·SAR佐证 (VH ${a.sar_dvh}dB)</td>`;
+    return `<td style="color:var(--amber)" title="${a.confidence_note||''}">仅光学·需区分潮汐/物候 (VH ${a.sar_dvh>=0?'+':''}${a.sar_dvh}dB)</td>`;
+  };
+  const sarTh = hasSar ? '<th>置信 / SAR 佐证</th>' : '';
+  $('rsanom').innerHTML='<tr><th>疑点</th><th>类型</th><th>风险</th><th>ΔNDVI</th><th>强降像素占比</th><th>位置</th>'+sarTh+'</tr>'+
+    (an.length? an.map(a=>`<tr><td><b>${a.anomaly_id}</b></td><td>${a.type}</td>
+      <td style="color:${a.risk_level==='high'?'var(--red)':a.risk_level==='medium'?'var(--amber)':'var(--green2)'}">${a.risk_level}</td>
+      <td>${a.ndvi_change}</td><td>${a.drop_frac!=null?a.drop_frac:'—'}</td><td class="mono">${a.lat}, ${a.lon}</td>${hasSar?confCell(a):''}</tr>`).join('')
+      : `<tr><td colspan="${hasSar?7:6}" class="note">边界内未检出显著变化疑点（NDVI 稳定）。</td></tr>`);
+  const areaTxt = s.boundary_area_ha!=null ? ` · 边界 ${s.boundary_area_ha} ha(${s.boundary_vertices} 拐点)` : '';
+  $('rsstate').innerHTML=`<span style="color:var(--green2)">✔ ${d.cached?'缓存':'真拉'}完成</span> · ${d.name}${areaTxt} · ΔNDVI [${s.ndvi_change_min}, ${s.ndvi_change_max}] · 边界内疑点 ${s.n_anomaly}`
+    + (s.sar_note?`<div class="note" style="margin-top:6px;color:var(--amber)">🛰️ ${s.sar_note}</div>`:'');
+  renderCompliance(d);
+  rsToken = d.cache_key && String(d.cache_key).startsWith('up_') ? d.cache_key : null;
+  $('rsreportbtn').style.display='inline-block';
+  if(!rsToken) loadPilotMetrics(rsDataset()); else $('rspilot').innerHTML='';
+  return true;
+}
+// 合规自检读数：数据源参数 + 4 项验收硬条件三态（◐ 工具已完成本侧 / ⚠ 须机构）。
+// 诚实红线：清单与《遥感辅助验证报告》一致——四项均须具资质出具主体最终完成方可通过审查。
+function renderCompliance(d){
+  const el=$('rscompliance'); if(!el) return;
+  const s=d.stats||{}, ds=s.data_source, cv=s.compliance||{}, crs=s.crs||{}, gt=s.geotiff_cgcs2000||{};
+  if(!ds){ el.innerHTML=''; return; }
+  const LIC={public_open:'公开开放授权',official_distribution:'官方分发',commercial_purchase:'正规商业采购',unknown:'待核实'};
+  const na='<span style="color:var(--amber)">待补</span>';
+  const cloud = ds.cloud_pct==null?na:(ds.cloud_pct_kind==='scene_measured'?`${ds.cloud_pct}%（逐景实测均值）`:`≤${ds.cloud_pct}%（滤云阈值）`);
+  const orbit = ds.orbit!=null?ds.orbit:na;
+  const cls = cv.classified?'<b style="color:var(--red)">涉密(优于0.5m)</b>':'非涉密';
+  const geo = gt.path?`<a href="${API}/reports/view/${gt.filename}" target="_blank" style="color:var(--green2)">⬇ CGCS2000 GeoTIFF 成果</a>`
+                     :'<span style="color:var(--muted)">GeoTIFF 由出具主体导出</span>';
+  // 三态 chip
+  const chip=(mark,label,color)=>`<span style="display:inline-block;background:${color}22;color:${color};border:1px solid ${color}55;border-radius:10px;padding:2px 8px;margin:2px 4px 2px 0;font-size:.74rem">${mark} ${label}</span>`;
+  const A='var(--amber)', G='var(--green2)';
+  const c1 = cv.legal===false ? chip('⛔','① 数据源(禁用源已拦)','var(--red)') : chip('◐','① 合法源已校验·参数已出',G);
+  const chips = c1
+    + chip('◐','② 预处理链+CGCS2000'+(gt.path?'(已导出GeoTIFF)':''),G)
+    + chip('◐','③ 外业方案骨架(须外业回填)',A)
+    + chip('⚠','④ 测绘资质+专用章(须机构)',A);
+  el.innerHTML =
+    `<div style="border-top:1px solid var(--line);padding-top:8px">
+       <div style="font-size:.82rem;font-weight:600;margin-bottom:4px">合规自检 · 对齐国家审查机构 4 项硬条件</div>
+       <div style="font-size:.76rem;color:var(--muted);line-height:1.9">
+         <b>${ds.platform||'—'}</b> · ${ds.spatial_resolution_m}m · 云量 ${cloud} · 轨道 ${orbit} · ${LIC[ds.license_type]||ds.license_type} · ${cls} · ${geo}
+       </div>
+       <div style="margin-top:6px">${chips}</div>
+       <div style="font-size:.72rem;color:var(--muted);margin-top:4px">◐=工具已完成本侧、法定项须机构补全；⚠=工具结构上不能提供。<b>四项均须具资质出具主体最终完成方可通过审查</b>；完整清单见《遥感辅助验证报告》。</div>
+     </div>`;
+}
+// 试点量化：靶向 ROI 读数（工具侧真值 + 验证指标占位/真值）
+async function loadPilotMetrics(ds){
+  $('rspilot').innerHTML='<span class="note">加载试点量化…</span>';
+  try{
+    const m=await jget(`/projects/${PROJ}/pilot/metrics?dataset=${ds}`);
+    const c=m.confidence_breakdown||{};
+    const kpi=(v,k)=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+    const val=(x,u='')=> x==null?'<span style="color:var(--muted)">待现场</span>':`${x}${u}`;
+    const th=(ok)=> ok==null?'':(ok?' <span style="color:var(--green2)">✔达标</span>':' <span style="color:var(--amber)">未达</span>');
+    const validated = m.status==='validated';
+    $('rspilot').innerHTML=
+      `<div class="statusbox ${validated?'verified':'trial'}">
+        <div class="h">试点量化 · 靶向 ROI ${validated?'（含地面验证）':'（工具侧真值；命中率/省人天待真实平行跑回填）'}</div>
+        <div class="kpis" style="margin-top:8px">
+          ${kpi(m.n_anomaly,'靶向疑点(GNSS点)')}
+          ${kpi(c.sar_corroborated+'/'+m.n_anomaly,'SAR佐证损毁')}
+          ${kpi(val(m.hit_rate_pct,'%'),'命中率'+th(m.meets_hit_threshold))}
+          ${kpi(val(m.person_day_saving_pct,'%'),'人天节省'+th(m.meets_saving_threshold))}
+          ${kpi(val(m.miss_rate_pct,'%'),'漏检率(必报)')}
+          ${kpi(val(m.roi_multiple,'x'),'ROI')}
+        </div>
+        <div class="note" style="margin-top:8px">${(m.notes||[]).slice(-2).join(' ')}</div>
+      </div>`;
+  }catch(e){ $('rspilot').innerHTML=''; }
+}
+async function loadRSEvidence(){
+  $('rsbtn').disabled=true; $('rsreportlink').innerHTML='';
+  $('rsstate').innerHTML='<span class="spin"></span>拉取真 Sentinel-2 双期影像 + 变化检测…（首次较慢）';
+  try{ renderRS(await jget(`/projects/${PROJ}/rs-evidence/demo?dataset=${rsDataset()}`)); }
+  catch(e){ $('rsstate').innerHTML='<span style="color:var(--red)">加载失败：'+(e.message||e)+'</span>'; }
+  finally{ $('rsbtn').disabled=false; }
+}
+async function uploadRSBoundary(){
+  const f=$('rs_bfile').files[0];
+  if(!f){ $('rsstate').innerHTML='<span style="color:var(--red)">请先选择项目边界 geojson</span>'; return; }
+  const fd=new FormData();
+  fd.append('boundary_file',f);
+  fd.append('project_name',$('rs_bname').value.trim()||'我的项目');
+  fd.append('expect_afforestation', $('rs_aff').checked ? 'true':'false');
+  if($('rs_bstart').value) fd.append('baseline_start',$('rs_bstart').value);
+  if($('rs_bend').value)   fd.append('baseline_end',$('rs_bend').value);
+  if($('rs_mstart').value) fd.append('monitoring_start',$('rs_mstart').value);
+  if($('rs_mend').value)   fd.append('monitoring_end',$('rs_mend').value);
+  if($('rs_domain')) fd.append('domain',$('rs_domain').value);
+  if($('rs_authref')&&$('rs_authref').value.trim()) fd.append('authorization_ref',$('rs_authref').value.trim());
+  if($('rs_projds')&&$('rs_projds').value.trim())   fd.append('project_data_source',$('rs_projds').value.trim());
+  $('rs_upbtn').disabled=true; $('rsreportlink').innerHTML='';
+  $('rs_prog').classList.add('on'); $('rs_progfill').style.width='0'; $('rs_proglbl').textContent='上传中…';
+  $('rsstate').innerHTML='<span class="spin"></span>用你的项目边界真拉影像 + 变化检测…（首次 20-40s，实时进度见下）';
+  // EventSource 不能带文件，用 fetch 读 text/event-stream
+  try{
+    const r=await fetch(`${API}/projects/${PROJ}/rs-evidence/upload-stream`,{method:'POST',body:fd});
+    if(!r.ok) throw new Error('HTTP '+r.status+'：'+(await r.text()).slice(0,160));
+    const reader=r.body.getReader(), dec=new TextDecoder(); let buf='';
+    while(true){
+      const {value,done}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      let i;
+      while((i=buf.indexOf('\n\n'))>=0){
+        const line=buf.slice(0,i).trim(); buf=buf.slice(i+2);
+        if(!line.startsWith('data:')) continue;
+        const ev=JSON.parse(line.slice(5).trim());
+        if(ev.type==='progress'){ $('rs_progfill').style.width=Math.round(ev.step/ev.total*100)+'%';
+          $('rs_proglbl').textContent=`阶段 ${ev.step}/${ev.total} · ${ev.label}`; }
+        else if(ev.type==='done'){ $('rs_progfill').style.width='100%'; renderRS(ev.payload); }
+        else if(ev.type==='error'){ throw new Error(ev.message); }
+      }
+    }
+  }catch(e){ $('rsstate').innerHTML='<span style="color:var(--red)">上传核查失败：'+(e.message||e)+'</span>'; }
+  finally{ $('rs_upbtn').disabled=false; setTimeout(()=>$('rs_prog').classList.remove('on'),800); }
+}
+async function genRSReport(){
+  $('rsreportbtn').disabled=true; $('rsreportlink').innerHTML='<span class="spin"></span>生成遥感辅助验证报告（含真影像）…';
+  try{
+    const q = rsToken ? `token=${encodeURIComponent(rsToken)}` : `dataset=${rsDataset()}`;
+    const d=await jget(`/projects/${PROJ}/rs-evidence/report?${q}`);
+    const base=String(d.report_path||'').split(/[\\/]/).pop();
+    $('rsreportlink').innerHTML=
+      `<a class="reportlink" target="_blank" rel="noopener" href="${API}/reports/view/${encodeURIComponent(base)}">📄 查看遥感辅助验证报告</a>`+
+      `<a class="reportlink dl" href="${API}/reports/view/${encodeURIComponent(base)}?download=true">⬇ 下载</a>`;
+  }catch(e){ $('rsreportlink').innerHTML='<span style="color:var(--red)">生成失败：'+(e.message||e)+'</span>'; }
+  finally{ $('rsreportbtn').disabled=false; }
+}
+
+// wire controls
+$('rsbtn').onclick=loadRSEvidence;
+$('rsreportbtn').onclick=genRSReport;
+$('rs_upbtn').onclick=uploadRSBoundary;
+// 切换监测区：清掉上一次的证据/上传 token/报告链接，避免张冠李戴
+$('rs_ds').onchange=()=>{ rsToken=null; $('rsimgs').innerHTML=''; $('rsanom').innerHTML='';
+  $('rsreportlink').innerHTML=''; $('rsreportbtn').style.display='none';
+  $('rsstate').innerHTML='<span class="note">已切换监测区，点上方按钮加载真影像证据。</span>'; };
+$('up_btn').onclick=submitUpload;
+$('auditbtn').onclick=loadAudit;
+document.querySelectorAll('#dsseg button').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('#dsseg button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    loadDataset(btn.dataset.ds);
+  };
+});
+document.querySelectorAll('#srcseg button').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('#srcseg button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    SOURCE = btn.dataset.src;
+    loadDataset(DATASET);
+  };
+});
+$('runbtn').onclick=()=>loadDataset(DATASET);
+$('coefbtn').onclick=loadAnchor;
+
+// initial load — dataset 可由 URL ?dataset= 深链预选
+const _initDs = new URLSearchParams(location.search).get('dataset');
+const _ds0 = (_initDs === 'puer') ? 'puer' : 'heilongjiang';
+document.querySelectorAll('#dsseg button').forEach(b=>b.classList.toggle('on', b.dataset.ds===_ds0));
+renderSources();   // 页面加载即显示真实数据源可用性（不等运行）
+loadDomainCatalog();   // 领域垂直分级目录（商业化 UX）
+loadDataset(_ds0);
+loadAnchor();
+</script>
+</body>
+</html>

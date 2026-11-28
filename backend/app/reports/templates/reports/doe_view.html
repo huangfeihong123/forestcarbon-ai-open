@@ -1,0 +1,40 @@
+{% extends "base_report.html" %}
+
+{# 主题色覆盖：深蓝官方风格 #}
+{% block report_title %}林业碳汇项目遥感合规证据包{% endblock %}
+
+{% block main_content %}
+<!-- 封面页 -->
+<div class="page cover">
+    <div class="logo">Forest<span>Carbon</span>.AI</div>
+    <div class="title-main">林业碳汇项目<br>遥感合规证据包</div>
+    <div class="title-sub">
+        {% if report_mode == 'doe_full' %}
+        供审定与核查机构（DOE）使用
+        {% else %}
+        项目备案申报版
+        {% endif %}
+    </div>
+    <div class="divider"></div>
+    <div class="info">
+        <strong>项目名称：</strong>{{ project.name }}<br>
+        <strong>项目编号：</strong>{{ project.id }}<br>
+        {% if report_mode == 'doe_full' %}
+        <strong>审定/核查机构：</strong>{{ project.doe_name }}<br>
+        {% endif %}
+        <strong>评估时相：</strong>{{ project.time_range }}<br>
+        <strong>报告编号：</strong>{{ report.id }}<br>
+        <strong>报告日期：</strong>{{ report.date }}
+    </div>
+    <div class="footer-note">
+        {% if report_mode == 'doe_full' %}
+        ⚠️ 本报告为遥感辅助证据包，供DOE审定/核查参考。<br>
+        最终结论以DOE现场核查及法定程序为准。
+        {% else %}
+        ⚠️ 本报告为项目备案辅助材料，最终结论以主管部门核定为准。
+        {% endif %}
+    </div>
+</div>
+
+{% include "_evidence_body.html" %}
+{% endblock %}

@@ -1,0 +1,40 @@
+# ForestCarbon.AI 生产部署环境（精简版，供 Docker 镜像用）
+# = 开发环境 environment.yml 去掉「未部署的大模型底座」（pytorch/terratorch/transformers/
+#   onnxruntime/earthaccess/xgboost）——它们都是惰性/降级导入，SaaS 运行不依赖，去掉省 ~4GB。
+# 换机器/换架构不用改：conda-forge 会按目标平台（ECS 通常 linux-64）解析。
+name: forestcarbon
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  # 科学计算 / 地理空间（rs_evidence 变化检测必需）
+  - numpy
+  - scipy
+  - pandas
+  - shapely
+  - pyproj
+  - rasterio            # 真 GeoTIFF 读写（CGCS2000 成果）
+  - gdal
+  - pillow              # 影像标注（rs_evidence 画疑点框/边界）
+  # 机器学习（碳眼引擎；SaaS 角色页不直接用，保留以免端点崩）
+  - scikit-learn
+  - shap
+  - matplotlib
+  # 后端服务
+  - fastapi
+  - uvicorn
+  - pydantic>=2
+  - jinja2
+  - python-multipart
+  - requests
+  # 空间数据库（PostGIS 可选；默认 SQLite 不需 psycopg 也能跑）
+  - sqlalchemy>=2
+  - geoalchemy2
+  - psycopg
+  # 报告工厂
+  - weasyprint          # HTML→PDF
+  - pandoc              # HTML→真 .docx（开发环境缺，部署补上）
+  - pip:
+      - "catboost>=1.2.10"  # 碳眼默认梯度提升后端
+      - earthengine-api     # GEE 在线接入（需 google_key/ 服务账号）

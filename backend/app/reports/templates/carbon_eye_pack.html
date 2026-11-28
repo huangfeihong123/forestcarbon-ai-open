@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>【样地核证包】碳眼交叉验证报告</title>
+  <!-- 字体本地系统栈：不外链 Google Fonts（此前 WeasyPrint 每次拉字体致 PDF ~50s + 离线不可用）-->
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-dark: #0f172a;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: #f8fafc;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .report-card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+    }
+
+    header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .logo-area {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0 0 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: #f1f5f9;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .disclaimer-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 32px 0;
+      font-size: 0.9rem;
+    }
+
+    .disclaimer-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 40px 0 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.05);
+      border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    .metric-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .metric-val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .metric-val.success { color: var(--success); }
+    .metric-val.warning { color: var(--warning); }
+
+    .model-status-box {
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 24px 0;
+    }
+
+    .model-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed #d8b4fe;
+      padding-bottom: 10px;
+    }
+
+    .model-title {
+      font-weight: 700;
+      color: #7c3aed;
+      font-size: 1.05rem;
+    }
+
+    .model-badge {
+      background: #f3e8ff;
+      color: #7c3aed;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .model-badge.warning-badge {
+      background: #fee2e2;
+      color: #ef4444;
+    }
+
+    .model-perf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      text-align: center;
+    }
+
+    .perf-item h5 {
+      margin: 0 0 4px;
+      color: #6b21a8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .perf-item p {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+    }
+
+    .ci-display {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 24px 0;
+    }
+
+    .ci-header {
+      font-weight: 700;
+      color: #b45309;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .ci-range {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #d97706;
+      margin-bottom: 8px;
+    }
+
+    .forest-types-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .type-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-top: 12px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* ========== 打印 / PDF（仅影响 PDF 与打印，屏幕/看板内嵌外观不变）========== */
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 14mm 15mm;
+        @top-right { content: "CarbonEye 生物量空间交叉验证报告"; font-size: 8pt; color: #94a3b8; }
+        @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font-size: 8pt; color: #94a3b8; }
+        @bottom-left { content: "遥感辅助验证 · 非法定核查结论"; font-size: 7.5pt; color: #cbd5e1; }
+      }
+      @page :first { @top-right { content: ""; } }
+      /* 扁平化：去灰底/阴影/圆角/最大宽度/内边距，纸面全幅呈现 */
+      body { background: #fff; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .report-card { max-width: none; margin: 0; border: none; border-radius: 0; box-shadow: none; padding: 0; }
+      /* 卡片 / 表格 / 影像 / 区块不被拦腰断开 */
+      .metric-card, .perf-item, .model-status-box, .disclaimer-box, .meta-grid, .grid-metrics,
+      .model-perf-grid, .forest-types-container, .ci-display, .ci-range, table, tr, img {
+        page-break-inside: avoid;
+      }
+      thead { display: table-header-group; }
+      img { max-width: 100%; }
+      h1, h2, h3 { page-break-after: avoid; }   /* 标题不落在页底成孤行 */
+      p, li { orphans: 2; widows: 2; }
+      header { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-card">
+    <header>
+      <div class="logo-area">CarbonEye Spatial-Validator</div>
+      <h1>生物量与样地代表性交叉验证报告</h1>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">项目名称</span>
+          <span class="meta-value">{{ summary.project_name }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">安全级别</span>
+          <span class="meta-value">{{ summary.strictness_mode.value }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">样地数据级别</span>
+          <span class="meta-value">{{ summary.data_source_level }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">核验算法版本</span>
+          <span class="meta-value">{{ summary.template_version }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="disclaimer-box">
+      <strong>生物量交叉验证法律声明：</strong>
+      本分析包通过遥感数据与机器学习算法（CatBoost 生态区模型）对样地数据代表性及总体生物量分布进行反演，结果仅作为 DOE 辅助风险筛查，不替代法定的现场围尺实测真值。
+    </div>
+
+    {% if summary.methodology_name %}
+    <div style="border:1px solid #d5deea;border-radius:6px;padding:10px 12px;margin:8px 0;font-size:12px;color:#334155;background:#f8fafc">
+      <div style="font-weight:600;margin-bottom:4px">方法学画像 · {{ summary.methodology_name }}{% if summary.methodology_code %}（{{ summary.methodology_code }}）{% endif %}</div>
+      {% if summary.carbon_pools %}<div>碳库：{{ summary.carbon_pools | join('、') }}</div>{% endif %}
+      {% if summary.legal_basis %}<div>核验依据：{{ summary.legal_basis | join('；') }}</div>{% endif %}
+      {% if summary.methodology_status and summary.methodology_status != 'ccer_methodology' %}
+      <div style="color:#b45309;margin-top:4px">⚠ 该领域尚无全国 CCER 方法学（国家战略关注/探索方向）：输出仅为遥感监测与风险筛查，不得表述为已核证减排量。</div>
+      {% endif %}
+      {% if summary.domain_disclaimer %}<div style="color:#64748b;margin-top:4px">{{ summary.domain_disclaimer }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if rs and rs.annotated_png %}
+    <h2>卫星遥感变化证据 (Satellite Change Evidence)</h2>
+    <div style="font-size:12px;color:#475569;margin:4px 0 8px">对齐 CEC《CCER 审定/核查实施细则》§9.4/§9.8：真 Sentinel-2 双期影像 + 项目边界叠加 + 疑点标注（<strong>影像四角与各疑点框均已注经纬度 WGS84</strong>，可独立地理核验）。辅助验证，不替代法定现场核查。</div>
+    <div style="display:flex;gap:8px;margin:8px 0">
+      <div style="flex:1"><div style="font-size:11px;color:#64748b;margin-bottom:3px">基线影像（项目前）</div><img src="data:image/png;base64,{{ rs.baseline_png }}" style="width:100%;border:1px solid #d5deea;border-radius:6px;display:block"/></div>
+      <div style="flex:1"><div style="font-size:11px;color:#64748b;margin-bottom:3px">监测影像（本核算期）</div><img src="data:image/png;base64,{{ rs.monitoring_png }}" style="width:100%;border:1px solid #d5deea;border-radius:6px;display:block"/></div>
+      <div style="flex:1"><div style="font-size:11px;color:#64748b;margin-bottom:3px">边界叠加 + 疑点标注（带坐标）</div><img src="data:image/png;base64,{{ rs.annotated_png }}" style="width:100%;border:1px solid #d5deea;border-radius:6px;display:block"/></div>
+    </div>
+    <div style="font-size:11px;color:#64748b">
+      {% if rs.stats.extent %}影像范围（{{ rs.stats.crs.label if rs.stats.crs else 'WGS84' }}）：西南角 {{ rs.stats.extent[1] }}, {{ rs.stats.extent[0] }} — 东北角 {{ rs.stats.extent[3] }}, {{ rs.stats.extent[2] }}；像元 ~{{ rs.stats.scale_m }}m；{% endif %}
+      {% if rs.stats.boundary_area_ha %}项目边界 {{ rs.stats.boundary_area_ha }} ha（{{ rs.stats.boundary_blocks }} 地块）；{% endif %}
+      边界内疑点 {{ rs.stats.n_anomaly }} 处；ΔNDVI [{{ rs.stats.ndvi_change_min }}, {{ rs.stats.ndvi_change_max }}]。
+    </div>
+    {% if rs.anomalies %}
+    <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px">
+      <tr style="background:#f3f6fb"><th style="border:1px solid #dce4ee;padding:5px 8px;text-align:left">疑点</th><th style="border:1px solid #dce4ee;padding:5px 8px;text-align:left">类型</th><th style="border:1px solid #dce4ee;padding:5px 8px;text-align:left">风险</th><th style="border:1px solid #dce4ee;padding:5px 8px;text-align:left">中心坐标 (N, E)</th></tr>
+      {% for a in rs.anomalies[:8] %}
+      <tr><td style="border:1px solid #dce4ee;padding:5px 8px"><strong>{{ a.anomaly_id }}</strong></td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ a.type }}</td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ a.risk_level }}</td><td style="border:1px solid #dce4ee;padding:5px 8px;font-family:monospace">{{ a.lat }}, {{ a.lon }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if rs.stats.data_source %}
+    {% set ds = rs.stats.data_source %}{% set cv = rs.stats.compliance %}
+    {% set _lic = {'public_open':'公开开放授权','official_distribution':'官方分发','commercial_purchase':'正规商业采购','unknown':'待核实'} %}
+    <h3 style="font-size:0.95rem;font-weight:600;margin-top:14px">数据源合规参数（条件① 合法可溯源）</h3>
+    <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px">
+      <tr><td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">卫星型号</td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ ds.platform or '待补' }}</td>
+          <td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">空间分辨率</td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ ds.spatial_resolution_m }} m</td></tr>
+      <tr><td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">成像时相</td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ ds.imaging_date or '待补' }}</td>
+          <td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">云量</td><td style="border:1px solid #dce4ee;padding:5px 8px">{% if ds.cloud_pct is not none %}≤ {{ ds.cloud_pct }}%（滤云阈值）{% else %}待补{% endif %}</td></tr>
+      <tr><td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">授权类型</td><td style="border:1px solid #dce4ee;padding:5px 8px">{{ _lic.get(ds.license_type, ds.license_type) }}</td>
+          <td style="border:1px solid #dce4ee;padding:5px 8px;background:#f8fafd;color:#64748b">涉密判定</td><td style="border:1px solid #dce4ee;padding:5px 8px">{% if cv and cv.classified %}<strong style="color:#ef4444">涉密（优于0.5m）</strong>{% else %}非涉密{% endif %}</td></tr>
+    </table>
+    {% if cv and cv.warnings %}<div style="color:#b45309;font-size:11px;margin-top:4px">{% for w in cv.warnings %}{{ w }}<br/>{% endfor %}</div>{% endif %}
+    {% if rs.stats.crs %}<div style="font-size:11px;color:#475569;margin-top:6px"><strong>预处理：</strong>辐射定标→大气校正→几何/正射精校正→影像配准（产品级：{{ ds.preprocessing|join('、') }}）。<strong>坐标系：</strong>{{ rs.stats.crs.declaration }}</div>{% endif %}
+    <div style="font-size:11px;color:#b45309;margin-top:6px">⚠ 外业实地核查（变化图斑100%现地核查+混淆矩阵精度≥95%）、测绘资质与成果专用章须由具资质出具主体线下完成；完整合规自检清单见《遥感辅助验证报告》。本工具为 DOE 辅助验证工具，不替代法定现场核查。</div>
+    {% endif %}
+    {% endif %}
+
+    <h2>样地数据集概要 (Sample Plots Summary)</h2>
+    <div class="grid-metrics">
+      <div class="metric-card">
+        <div class="metric-title">上传样地总数</div>
+        <div class="metric-val">{{ summary.plot_count }}</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-title">样地代表性核验证</div>
+        <div class="metric-val {% if summary.representativeness_status == 'good' %}success{% else %}warning{% endif %}">
+          {% if summary.representativeness_status == 'good' %}
+            符合门槛
+          {% else %}
+            存在偏差
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-title">林型覆盖数量</div>
+        <div class="metric-val">{{ summary.forest_types|length }}</div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 0.95rem; font-weight: 600; color: var(--text-dark); margin-top: 16px;">已覆盖森林植被类型：</h3>
+    <div class="forest-types-container">
+      {% for forest_type in summary.forest_types %}
+        <span class="type-pill">{{ forest_type }}</span>
+      {% endfor %}
+    </div>
+
+    <h2>生态区模型路由器评估 (Eco-Region Model Router) · 生物量反演为辅助参考</h2>
+    <div class="model-status-box" style="{% if summary.model_status == 'migration_trial' %}background: #fff5f5; border-color: #fca5a5;{% endif %}">
+      <div class="model-header">
+        <span class="model-title" style="{% if summary.model_status == 'migration_trial' %}color: var(--danger);{% endif %}">
+          已路由模型：{{ summary.eco_region }} 生态区子模型
+        </span>
+        <span class="model-badge {% if summary.model_status == 'migration_trial' %}warning-badge{% endif %}">
+          {{ summary.model_status_label }}
+        </span>
+      </div>
+
+      <div class="model-perf-grid">
+        <div class="perf-item">
+          <h5 style="{% if summary.model_status == 'migration_trial' %}color: var(--danger);{% endif %}">判定系数 R²</h5>
+          <p>{{ summary.r2 }}</p>
+        </div>
+        <div class="perf-item">
+          <h5 style="{% if summary.model_status == 'migration_trial' %}color: var(--danger);{% endif %}">RMSE (mg/ha)</h5>
+          <p>{{ summary.rmse }}</p>
+        </div>
+        <div class="perf-item">
+          <h5 style="{% if summary.model_status == 'migration_trial' %}color: var(--danger);{% endif %}">MAE (mg/ha)</h5>
+          <p>{{ summary.mae }}</p>
+        </div>
+        <div class="perf-item">
+          <h5 style="{% if summary.model_status == 'migration_trial' %}color: var(--danger);{% endif %}">Bias (偏差)</h5>
+          <p>{{ summary.bias }}</p>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px 12px;background:#eff5ff;border-left:4px solid #3b82f6;font-size:11.5px;color:#334155;border-radius:4px;">
+        <strong>精度口径（务必如实解读）：</strong>上述 R² 为<strong>本生态区内交叉验证</strong>结果，仅代表同生态区、同特征口径下的拟合能力，
+        <strong>不代表可跨生态区迁移，也非绝对生物量精度</strong>（实测跨区迁移可为负）；小样本下遥感反演绝对量存在显著不确定性。
+        <strong>生物量反演在本报告中定位为辅助参考与异常初筛，法定碳汇量以地面固定样地实测为准。</strong>
+        本工具的核心可信价值在于<strong>遥感变化证据 + 靶向现场核查</strong>（见遥感辅助验证部分），不依赖绝对生物量精度。
+      </div>
+    </div>
+
+    <h2>样地不确定性区间分析 (Bootstrap Uncertainty Estimate)</h2>
+    <div class="ci-display">
+      <div class="ci-header">95% 置信区间评估 (Above-Ground Biomass)</div>
+      <div class="ci-range">
+        {{ summary.agb_confidence_interval_low }} ~ {{ summary.agb_confidence_interval_high }} <span style="font-size: 1.1rem; font-weight: 500;">mg/ha</span>
+      </div>
+      <div style="font-size: 0.85rem; color: #92400e;">
+        基于 K 折交叉验证与 bootstrap 重采样法对项目区平均生物量均值分布进行的误差包络线估计。
+      </div>
+    </div>
+
+    {% if summary.total_co2e_mg is not none %}
+    <h2>项目区碳储量空间外推 (Spatial Carbon Stock)</h2>
+    <div class="grid-metrics">
+      <div class="metric-card">
+        <div class="metric-title">总地上生物量 (Mg)</div>
+        <div class="metric-val">{{ summary.total_agb_mg }}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">总碳储量 (Mg C)</div>
+        <div class="metric-val">{{ summary.total_carbon_mg }}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">CO₂ 当量 (Mg CO₂e)</div>
+        <div class="metric-val success">{{ summary.total_co2e_mg }}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">碳系数 / 低可信单元</div>
+        <div class="metric-val">{{ summary.carbon_fraction }} / {{ summary.low_confidence_cells }}</div>
+      </div>
+    </div>
+    {% if summary.carbon_strata %}
+    <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:0.85rem;">
+      <thead>
+        <tr style="background:#f1f5f9;text-align:left;">
+          <th style="padding:8px;border:1px solid var(--border);">林型</th>
+          <th style="padding:8px;border:1px solid var(--border);">单元数</th>
+          <th style="padding:8px;border:1px solid var(--border);">面积(ha)</th>
+          <th style="padding:8px;border:1px solid var(--border);">均值AGB(Mg/ha)</th>
+          <th style="padding:8px;border:1px solid var(--border);">碳储量(Mg C)</th>
+          <th style="padding:8px;border:1px solid var(--border);">CO₂e(Mg)</th>
+          <th style="padding:8px;border:1px solid var(--border);">低可信</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in summary.carbon_strata %}
+        <tr>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.forest_type }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.cell_count }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.area_ha }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.mean_agb_mg_ha }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.total_carbon_mg }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.total_co2e_mg }}</td>
+          <td style="padding:8px;border:1px solid var(--border);">{{ s.low_confidence_cells }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    {% endif %}
+
+    {% if summary.feature_importance %}
+    <h2>变量重要性解释 (SHAP / 置换重要性)</h2>
+    <p style="font-size:0.85rem;color:#64748b;">合规设计：DOE 可据此复现每个像元的计算依据。Top 特征贡献：</p>
+    <div class="forest-types-container">
+      {% for fi in summary.feature_importance[:8] %}
+        <span class="type-pill">{{ fi.feature }} · {{ fi.importance }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2>数据飞轮与模型沉淀 (Model Flywheel)</h2>
+    <div class="model-status-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+      <div class="model-header" style="border-bottom-color:#86efac;">
+        <span class="model-title" style="color:#16a34a;">生态区累积样本池</span>
+        <span class="model-badge" style="background:#dcfce7;color:#16a34a;">池规模 n = {{ summary.pool_samples }}</span>
+      </div>
+      <div class="model-perf-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="perf-item"><h5 style="color:#15803d;">模型版本</h5><p style="font-size:0.95rem;">{{ summary.model_version }}</p></div>
+        <div class="perf-item"><h5 style="color:#15803d;">模型 backend</h5><p style="font-size:0.95rem;">{{ summary.model_backend }}</p></div>
+        <div class="perf-item"><h5 style="color:#15803d;">特征 backend</h5><p style="font-size:0.95rem;">{{ summary.feature_backend }}</p></div>
+      </div>
+      {% if summary.loro_rmse is not none %}
+      <p style="font-size:0.85rem;color:#15803d;margin-top:12px;margin-bottom:0;">
+        跨生态区留一验证：RMSE = {{ summary.loro_rmse }}，R² = {{ summary.loro_r2 }}（跨区迁移风险参考，与区内精度分列）。
+      </p>
+      {% endif %}
+    </div>
+
+    <h2>方法学交叉比对说明与结论</h2>
+    <ul>
+    {% for note in summary.notes %}
+      <li>{{ note }}</li>
+    {% endfor %}
+    </ul>
+
+    <h2>完整留痕与存证 (Provenance &amp; Audit)</h2>
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-label">任务/模型版本</span><span class="meta-value">{{ summary.model_version }}</span></div>
+      <div class="meta-item"><span class="meta-label">报告模板版本</span><span class="meta-value">{{ summary.template_version }}</span></div>
+      <div class="meta-item"><span class="meta-label">生态区 / 林型带</span><span class="meta-value">{{ summary.eco_region }} / {{ summary.forest_zone }}</span></div>
+      <div class="meta-item"><span class="meta-label">严格程度模式</span><span class="meta-value">{{ summary.strictness_mode.value }}</span></div>
+      {% if summary.image_time_window %}
+      <div class="meta-item"><span class="meta-label">影像时间窗(基准)</span><span class="meta-value">{{ summary.image_time_window.baseline_start }} ~ {{ summary.image_time_window.baseline_end }}</span></div>
+      <div class="meta-item"><span class="meta-label">影像时间窗(监测)</span><span class="meta-value">{{ summary.image_time_window.monitoring_start }} ~ {{ summary.image_time_window.monitoring_end }}</span></div>
+      {% endif %}
+      <div class="meta-item"><span class="meta-label">存证哈希</span><span class="meta-value" style="font-size:0.7rem;word-break:break-all;">{{ summary.provenance_hash }}</span></div>
+      <div class="meta-item"><span class="meta-label">哈希链完整性</span><span class="meta-value">{% if summary.chain_verified %}✓ 通过{% else %}✗ 异常{% endif %}</span></div>
+    </div>
+
+    <footer>
+      本核证包由 ForestCarbon 智能核查网关自动存盘，含哈希链存证（影像时间窗 / 模型版本 / 参数版本 / 样地坐标摘要）。
+      本结果为辅助验证，法定碳汇量以地面实测为准。
+    </footer>
+  </div>
+</body>
+</html>

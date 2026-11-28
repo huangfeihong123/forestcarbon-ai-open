@@ -1,0 +1,3 @@
+plot_id,lat,lon,forest_type,agb_mg_ha,eco_region,forest_zone,data_source_level
+P001,45.301,126.611,needleleaf,86.5,northeast,cold-temperate,field
+P002,45.287,126.644,mixed,79.2,northeast,cold-temperate,field

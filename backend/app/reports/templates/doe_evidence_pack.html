@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ project_name }} 遥感专项核查佐证报告</title>
+  <style>
+    /* 跨平台 CJK 字体栈：宋体系（正文）/ 黑体系（标题）——含 macOS(Songti/PingFang)、
+       Windows(SimSun/YaHei)、Linux/conda(Noto CJK)，避免缺字回退乱码。 */
+    :root {
+      --serif-cjk: "Songti SC", "STSong", "SimSun", "宋体", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+      --sans-cjk: "PingFang SC", "Heiti SC", "Microsoft YaHei", "微软雅黑", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+    }
+
+    /* ========== PDF 页面（A4 + 页边距 + 页眉页脚页码）========== */
+    @page {
+      size: A4;
+      margin: 18mm 16mm 16mm;
+      @top-right { content: "遥感专项核查佐证报告 · DOE 核查专用版"; font-family: var(--sans-cjk); font-size: 8pt; color: #888; }
+      @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font-family: var(--sans-cjk); font-size: 8pt; color: #888; }
+      @bottom-left { content: "CarbonEye 遥感辅助验证（非法定核查结论）"; font-family: var(--sans-cjk); font-size: 7.5pt; color: #aaa; }
+    }
+    /* 封面/声明/目录页不显示页眉页脚 */
+    @page :first { @top-right { content: ""; } @bottom-center { content: ""; } @bottom-left { content: ""; } }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--serif-cjk);
+      font-size: 10.5pt;
+      line-height: 1.75;
+      color: #000;
+      background: #fff;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--sans-cjk);
+      font-weight: bold;
+      color: #000;
+      margin-bottom: 10px;
+      page-break-after: avoid;   /* 标题不落在页底成孤行 */
+    }
+
+    h1 { font-size: 16pt; text-align: center; margin: 24px 0; }
+    h2 { font-size: 14pt; border-bottom: 2px solid #000; padding-bottom: 5px; margin-top: 22px; margin-bottom: 12px; }
+    h3 { font-size: 12pt; margin-top: 16px; margin-bottom: 8px; }
+    h4 { font-size: 10.5pt; margin-top: 12px; }
+
+    p { text-indent: 2em; margin-bottom: 6px; orphans: 2; widows: 2; }
+    .no-indent { text-indent: 0; }
+
+    /* ========== 表格：表头跨页重复 + 行不被拦腰断开 ========== */
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt; }
+    thead { display: table-header-group; }        /* 跨页时表头在每页重复 */
+    tr { page-break-inside: avoid; }
+    th, td { border: 1px solid #333; padding: 6px 8px; text-align: center; vertical-align: middle; }
+    th { background: #eef1f4; font-weight: bold; font-family: var(--sans-cjk); }
+    .td-left { text-align: left; }
+
+    /* ========== 封面（整页居中）========== */
+    .cover { text-align: center; padding-top: 30%; page-break-after: always; }
+    .cover-title { font-size: 22pt; font-weight: bold; margin-bottom: 16px; font-family: var(--sans-cjk); line-height: 1.35; }
+    .cover-subtitle { font-size: 14pt; margin-bottom: 70px; color: #333; }
+    .cover-info { width: 72%; margin: 0 auto; text-align: left; font-size: 11pt; line-height: 2.2; }
+    .cover-info span { display: inline-block; width: 100px; font-weight: bold; }
+    .cover-info p { text-indent: 0; }
+
+    /* ========== 声明页 / 目录 / 签署页 ========== */
+    .statement-page { page-break-after: always; }
+    .statement-title { text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 24px; font-family: var(--sans-cjk); }
+    .statement-item { margin-bottom: 16px; page-break-inside: avoid; }
+    .statement-item h4 { margin-bottom: 6px; }
+
+    .toc-page { page-break-after: always; }
+    .toc-title { text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 18px; font-family: var(--sans-cjk); }
+    .toc-list { list-style: none; padding-left: 0; line-height: 2.1; font-size: 11pt; }
+    .toc-list li { border-bottom: 1px dotted #ccc; padding: 2px 0; }
+
+    .sign-page { page-break-before: always; }
+    .sign-table { width: 82%; margin: 0 auto; }
+    .sign-table td { height: 52px; text-align: left; padding-left: 16px; }
+    .sign-label { width: 150px; font-weight: bold; background: #eef1f4; }
+
+    /* ========== 章节 / 辅助 ========== */
+    /* 章间分页沿用模板既有的 <div class="page-break">（避免与 .chapter 双重分页产生空白页）。 */
+    .page-break { page-break-after: always; }
+    .highlight { font-weight: bold; }
+    .warning-text { color: #c00000; font-weight: bold; }
+    .placeholder { color: #b45309; }
+    .attachment-list { list-style: decimal; padding-left: 2em; line-height: 1.9; }
+    .figure { margin: 12px 0; page-break-inside: avoid; }   /* 图与图注不跨页拆开 */
+    .figure img { width: 100%; border: 1px solid #999; }
+    .figure-cap { text-align: center; font-size: 9pt; color: #555; margin-top: 4px; }
+    .figure-placeholder {
+      width: 100%; min-height: 180px; border: 1px dashed #999; display: flex;
+      align-items: center; justify-content: center; color: #666; margin: 12px 0;
+      background: #fafafa; text-align: center; padding: 20px; page-break-inside: avoid;
+    }
+    h3, h4 { page-break-inside: avoid; }
+    .st-full { color: #059669; font-weight: bold; }
+    .st-partial { color: #b45309; font-weight: bold; }
+    .st-none { color: #c00000; font-weight: bold; }
+    .mono { font-family: "Courier New", "DejaVu Sans Mono", monospace; }
+  </style>
+</head>
+
+<body>
+
+  {% macro figure(png, cap) -%}
+  {% if png %}<div class="figure"><img src="data:image/png;base64,{{ png }}"><div class="figure-cap">{{ cap }}</div></div>
+  {% else %}<div class="figure-placeholder">{{ cap }}</div>{% endif %}
+  {%- endmacro %}
+
+  {% macro ph(val, hint='待补充') -%}
+  {% if val is not none and val != '' %}{{ val }}{% else %}<span class="placeholder">{{ hint }}</span>{% endif %}
+  {%- endmacro %}
+
+  <!-- ==================== 封面 ==================== -->
+  <div class="cover">
+    <div class="cover-title">{{ project_name }}</div>
+    <div class="cover-subtitle">遥感专项核查佐证报告<br>（DOE核查专用版）</div>
+    <div class="cover-info">
+      <p class="no-indent"><span>报告编号：</span>{{ ph(report_no, '__________') }}</p>
+      <p class="no-indent"><span>核查类型：</span>{{ check_type }}</p>
+      <p class="no-indent"><span>方法学：</span>{{ methodology }}</p>
+      <p class="no-indent"><span>出具单位：</span>{{ ph(issue_unit, '__________（具测绘资质单位）') }}</p>
+      <p class="no-indent"><span>配套主报告：</span>{{ ph(main_report_name, 'DOE 正式审定/核查报告（法定，另出）') }}</p>
+      <p class="no-indent"><span>完成日期：</span>{{ ph(report_date, '__________') }}</p>
+      <p class="no-indent"><span>版本号：</span>{{ version }}</p>
+    </div>
+  </div>
+
+  <!-- ==================== 声明与免责页 ==================== -->
+  <div class="statement-page">
+    <div class="statement-title">声明与免责</div>
+
+    <div class="statement-item">
+      <h4>一、效力声明</h4>
+      <p>1. 本报告为林业碳汇项目审定/核查的<span class="highlight">遥感专项辅助佐证材料</span>，仅用于辅助DOE核查人员判断项目土地利用合规性、边界一致性、森林扰动情况，<span class="warning-text">不构成法定核查结论</span>，最终审定/核查结果以生态环境部备案的DOE机构出具的正式报告为准。</p>
+      <p>2. 本报告所有遥感解译结果、地类判定均为技术辅助判断，最终地类性质、林地权属、合规性认定以自然资源主管部门、林草主管部门的官方确权文件与实地核查结论为准。</p>
+      <p>3. 本报告涉及的植被长势、生物量反演结果仅为辅助参考，项目碳储量核算、减排量认定严格以对应方法学规定的地面样地实测数据为准。</p>
+    </div>
+
+    <div class="statement-item">
+      <h4>二、合规性声明</h4>
+      <p>1. 本工具变化检测所用卫星影像为 <span class="highlight">Sentinel-2 公开开放授权数据（Copernicus，免采购合同）</span>，来源可追溯、处理流程可复现；项目申报方另行提供的高分/商业影像（如用于边界精划）之采购合同、发票、授权书由出具单位线下归档，与本工具数据源分列。</p>
+      <p>2. 本报告坐标基准统一采用<span class="highlight">CGCS2000国家大地坐标系（EPSG:4490）</span>，符合全国国土、林草调查的官方坐标系要求；{{ crs_declaration }}</p>
+      <p>3. <span class="warning-text">本工具为第三方遥感辅助验证工具，不具备测绘资质、不构成合规出具主体。</span>《测绘资质证书》（摄影测量与遥感专业）与测绘成果专用章须由具资质的出具单位提供并加盖后，报告方对外生效。</p>
+    </div>
+
+    <div class="statement-item">
+      <h4>三、使用限制</h4>
+      <p>1. 本报告仅对应本次核查的项目范围与时段，未经出具单位书面授权，不得拆分、篡改、转借用于其他项目或商业用途。</p>
+      <p>2. 因用户擅自篡改报告内容、超范围使用导致的合规风险与法律责任，出具单位不承担责任。</p>
+    </div>
+  </div>
+
+  <!-- ==================== 目录 ==================== -->
+  <div class="toc-page">
+    <div class="toc-title">目 录</div>
+    <ol class="toc-list">
+      <li>1 项目概况与核查依据</li>
+      <li>2 数据源合规性说明</li>
+      <li>3 数据处理技术路线与方法</li>
+      <li>4 专项遥感核查成果</li>
+      <li style="padding-left: 2em;">4.1 项目边界一致性核查</li>
+      <li style="padding-left: 2em;">4.2 土地利用合规性核查</li>
+      <li style="padding-left: 2em;">4.3 森林扰动与逆转风险核查</li>
+      <li style="padding-left: 2em;">4.4 植被长势与碳汇辅助验证</li>
+      <li>5 外业实地核查与精度验证</li>
+      <li>6 合规性自检与风险提示</li>
+      <li>7 核查结论与工作建议</li>
+      <li>8 附件清单</li>
+      <li>9 签署页</li>
+    </ol>
+  </div>
+
+  <!-- ==================== 第1章 项目概况与核查依据 ==================== -->
+  <div class="chapter">
+    <h2>1 项目概况与核查依据</h2>
+
+    <h3>1.1 项目基本信息</h3>
+    <table>
+      <tr><th width="20%">项目项</th><th width="60%">具体内容</th><th width="20%">备注</th></tr>
+      <tr><td>项目名称</td><td class="td-left">{{ project_name }}</td><td>-</td></tr>
+      <tr><td>项目业主单位</td><td class="td-left">{{ ph(project_owner) }}</td><td>-</td></tr>
+      <tr><td>项目备案编号</td><td class="td-left">{{ ph(record_no) }}</td><td>CCER备案后填写</td></tr>
+      <tr><td>项目总面积</td><td class="td-left">{{ ph(total_area) }} 公顷</td><td>遥感实测边界面积</td></tr>
+      <tr><td>项目涉及小班数</td><td class="td-left">{{ ph(class_count) }} 个</td><td>-</td></tr>
+      <tr><td>项目地理位置</td><td class="td-left">{{ ph(location) }}</td><td>边界中心估算</td></tr>
+      <tr><td>基线起始年份</td><td class="td-left">{{ ph(baseline_year) }} 年</td><td>对应方法学基线期</td></tr>
+      <tr><td>本次核查时段</td><td class="td-left">{{ ph(check_period) }}</td><td>遥感监测时相</td></tr>
+      <tr><td>林地权属性质</td><td class="td-left">{{ ph(ownership) }}</td><td>国有/集体/个人</td></tr>
+    </table>
+
+    <h3>1.2 核查范围</h3>
+    <p>本次遥感核查范围与项目申报边界一致，坐标基准为CGCS2000国家大地坐标系；项目边界拐点坐标表详见附件1（正文 5.3 节列前 {{ boundary_points|length }} 拐点）。</p>
+
+    <h3>1.3 核查目的</h3>
+    <p>1. 验证项目申报边界与实际地物边界的一致性，核查是否存在超范围、边界偏移问题；</p>
+    <p>2. 核查基线期土地利用状况，验证项目是否符合对应方法学的准入条件；</p>
+    <p>3. 排查监测期内项目区森林扰动事件（采伐、征占、火灾、病虫害等），识别碳汇逆转与泄漏风险；</p>
+    <p>4. 辅助验证林木生长状况，为碳汇计量合理性提供遥感侧支撑；</p>
+    <p>5. 形成标准化遥感证据链，为DOE正式核查提供技术佐证。</p>
+
+    <h3>1.4 核查依据</h3>
+    <p class="no-indent">1. 实施细则：CEC《CCER 项目审定/减排量核查实施细则》（CEC-4009GHG）<span class="highlight">§9.3 项目描述 / §9.4 项目实施符合性 / §9.8 清除类特殊要求（GNSS 边界与面积一致性）</span></p>
+    <p class="no-indent">2. 国家标准：《林业碳汇项目审定和核证指南》（GB/T 41198-2021）</p>
+    <p class="no-indent">3. 行业标准：</p>
+    <p class="no-indent" style="padding-left: 2em;">- 《森林资源调查卫星遥感影像图制作技术规程》（LY/T 1954-2011）</p>
+    <p class="no-indent" style="padding-left: 2em;">- 《国家森林资源连续清查遥感专题图制作规范》（LY/T 3255-2021）</p>
+    <p class="no-indent" style="padding-left: 2em;">- 《生态系统遥感解译与野外核查技术规范》（HJ 1166-2021）</p>
+    <p class="no-indent">4. 方法学文件：{{ ph(methodology_name, methodology) }} 及配套工具包</p>
+    <p class="no-indent">5. 项目材料：项目设计文件（PDD）、林地权属证明、林地确权图斑、前期调查报告</p>
+    <p class="no-indent">6. 合规规范：《测绘成果管理条例》《国家民用卫星遥感数据管理暂行办法》</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== 第2章 数据源合规性说明 ==================== -->
+  <div class="chapter">
+    <h2>2 数据源合规性说明</h2>
+    <p class="no-indent warning-text">【本章核心参数由系统自动生成，采购合同/发票/授权证明文件由具资质单位补充归档】</p>
+
+    <h3>2.1 数据源总体方案</h3>
+    <p>本次核查变化检测采用免费公开的 Sentinel-2 光学影像为全域主源；边界精划、重点争议图斑如需商业亚米级卫星复核，由项目申报方另行采购并归档授权凭证（与本工具主源分列）。所有数据均为官方合规渠道获取，元数据完整可溯源。</p>
+
+    <h3>2.2 详细数据源参数表</h3>
+    <table>
+      <tr>
+        <th>序号</th><th>卫星型号</th><th>传感器类型</th><th>空间分辨率</th><th>成像时段</th>
+        <th>云量</th><th>产品级别</th><th>数据来源渠道</th><th>授权类型</th><th>用途</th>
+      </tr>
+      {% for source in data_sources %}
+      <tr>
+        <td>{{ source.id }}</td>
+        <td>{{ source.satellite }}</td>
+        <td>{{ source.sensor }}</td>
+        <td>{{ source.resolution }}</td>
+        <td class="td-left">{{ source.period }}</td>
+        <td>{{ source.cloud_cover }}</td>
+        <td>{{ source.product_level }}</td>
+        <td>{{ source.channel }}</td>
+        <td>{{ source.license }}</td>
+        <td>{{ source.usage }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if source_warnings %}
+    <p class="no-indent warning-text">数据源门禁告警：{{ source_warnings }}</p>
+    {% endif %}
+    {% if project_data_source %}
+    <p class="no-indent" style="text-indent:0;font-size:12px">项目申报数据源（用于地块识别/边界提取，由上传方声明；<span class="highlight">与本工具变化检测所用 Sentinel-2 分列，不代表工具已核验其合规性</span>）：{{ project_data_source }}</p>
+    {% endif %}
+
+    <h3>2.3 合规溯源说明</h3>
+    <p>1. <span class="highlight">坐标系基准</span>：所有影像统一采用CGCS2000国家大地坐标系；{{ crs_declaration }}</p>
+    <p>2. <span class="highlight">溯源凭证</span>：</p>
+    <p class="no-indent" style="padding-left: 2em;">- Sentinel-2 主源：Copernicus 公开开放授权，免采购合同；完整景ID清单、原始元数据随附件4归档；</p>
+    <p class="no-indent" style="padding-left: 2em;">- 高分/吉林一号等商业数据（如使用）：采购合同、官方数据授权书、发票由出具单位归档（附件3）。</p>
+    <p>3. <span class="highlight">涉密判定</span>：本次使用的最高分辨率为 {{ ph(max_resolution) }}，{% if classified %}<span class="warning-text">{{ classified_text }}</span>{% else %}{{ classified_text }}{% endif %}；所有处理均在境内 Google Earth Engine / 境内服务器完成。</p>
+    {% if resolution_note %}<p class="no-indent placeholder" style="text-indent:0">⚠ {{ resolution_note }}</p>{% endif %}
+    {% if lidar_note %}<p class="no-indent" style="text-indent:0;font-size:12px">{{ lidar_note }}</p>{% endif %}
+
+    <h3>2.4 时相选择原则</h3>
+    <p>1. 基线期影像优先选择项目起始年前1-2年、植被生长季（6-9月）的无云影像；本次基线时相：{{ baseline_window }}。</p>
+    <p>2. 核查期影像优先选择监测期末、植被生长季影像，与基线期时相尽量匹配；本次监测时相：{{ monitoring_window }}。</p>
+    <p>3. 扰动核查补充年度内多期影像，精准识别扰动发生时间。</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== 第3章 数据处理技术路线与方法 ==================== -->
+  <div class="chapter">
+    <h2>3 数据处理技术路线与方法</h2>
+    <p class="no-indent warning-text">【本章流程由系统自动生成，处理全流程可追溯、可复现】</p>
+
+    <h3>3.1 标准化预处理流程</h3>
+    <p>严格遵循林业遥感行业标准执行预处理，所有步骤均留存处理日志与参数记录。</p>
+    <table>
+      <tr><th width="20%">处理步骤</th><th width="60%">处理方法与参数</th><th width="20%">责任主体</th></tr>
+      <tr><td>辐射定标</td><td class="td-left">采用卫星官方定标系数，将DN值转换为大气顶层辐射亮度值</td><td>卫星厂商/官方分发机构已完成</td></tr>
+      <tr><td>大气校正</td><td class="td-left">采用官方 SR 产品（Sentinel-2 L2A 地表反射率），消除大气散射、吸收影响</td><td>官方产品已完成</td></tr>
+      <tr><td>正射校正</td><td class="td-left">官方 L2A 已完成地形正射；DEM 校正如需精化由出具主体在测绘软件复核</td><td>官方产品已完成 / 精化待机构</td></tr>
+      <tr><td>去云去阴影</td><td class="td-left">采用 QA60/SCL 云掩膜，剔除厚云、云阴影区域，有效像元优先</td><td>本工具完成</td></tr>
+      <tr><td>拼接裁剪</td><td class="td-left">按项目边界矢量裁剪研究区，输出标准GeoTIFF格式，保留完整元数据</td><td>本工具完成</td></tr>
+      <tr><td>几何精校正（DOM级）</td><td class="td-left">以国土调查官方DOM为基准的最终成果配准（配准中误差≤1像元）</td><td class="placeholder">须由具资质出具主体完成</td></tr>
+    </table>
+
+    <h3>3.2 地类解译与分类方法</h3>
+    <p class="no-indent placeholder">说明：本工具核心为<span class="highlight">变化检测</span>（NDVI差值 + 光谱/SAR 时序），不产出法定 10 类地类分类成果；下述地类解译体系为最终成果的技术路线声明，逐斑地类判定与人工复核由具资质出具主体完成。</p>
+    <p>1. <span class="highlight">解译单元</span>：以林业小班为基本单元，结合面向对象图像分割算法，保证图斑边界与林地小班边界吻合；</p>
+    <p>2. <span class="highlight">地类体系</span>：对照《林地分类》（LY/T 1812）标准，分乔木林、灌木林、未成林造林地、宜林地、苗圃地、采伐迹地、火烧迹地、耕地、建设用地、水体共10类；</p>
+    <p>3. <span class="highlight">变化检测方法</span>：采用「NDVI差值法 + 光谱特征对比 + 时相叠加分析」组合方法，本工具已产出（见 4.3）；SAR（Sentinel-1 VH）双期佐证用于区分结构性损毁与潮汐/物候假阳。</p>
+
+    <h3>3.3 辅助指数计算</h3>
+    <p>1. 归一化植被指数（NDVI）：用于植被覆盖度反演、长势分级、变化检测；</p>
+    <p>2. 差值植被指数（ΔNDVI）：用于两期植被变化幅度检测；</p>
+    <p>3. SAR 后向散射（Sentinel-1 VV/VH）：用于结构性变化的全天候佐证。</p>
+
+    <h3>3.4 处理软件与版本</h3>
+    <p class="no-indent">- 遥感数据平台：Google Earth Engine（Sentinel-2 SR / Sentinel-1 GRD 产品级）</p>
+    <p class="no-indent">- 数据处理：GDAL {{ ph(gdal_version) }}、Rasterio {{ ph(rasterio_version) }}</p>
+    <p class="no-indent">- 指数计算与变化检测：Python {{ python_version }} + 自定义算法（NDVI 时序 + 网格像素占比法）</p>
+    <p class="no-indent">- 空间参考：PROJ {{ ph(proj_version) }}</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== 第4章 专项遥感核查成果 ==================== -->
+  <div class="chapter">
+    <h2>4 专项遥感核查成果</h2>
+
+    <h3>4.1 项目边界一致性核查</h3>
+    <h4>4.1.1 核查内容</h4>
+    <p>比对项目申报矢量边界与遥感影像实际地物边界的吻合程度，核查是否存在边界偏移、超范围申报、漏报地块等问题（§9.8）。</p>
+
+    <h4>4.1.2 核查结果</h4>
+    <table>
+      <tr><th>核查指标</th><th>数值</th><th>判定标准</th><th>合规结论</th></tr>
+      <tr><td>申报边界总面积</td><td class="placeholder">{{ ph(declared_area) }} 公顷</td><td>-</td><td>人工填/核对</td></tr>
+      <tr><td>遥感核实边界面积</td><td>{{ ph(remote_area) }} 公顷</td><td>-</td><td>-</td></tr>
+      <tr><td>面积相对偏差</td><td class="placeholder">{{ ph(area_deviation) }}%</td><td>≤2%</td><td>{{ ph(area_deviation_result, '待申报面积回填') }}</td></tr>
+      <tr><td>超范围申报地块数</td><td>{{ over_count }} 个</td><td>0</td><td>{{ over_result }}</td></tr>
+      <tr><td>边界外显著变化单元</td><td>{{ outside_change_cells }} 处</td><td>需标注说明</td><td>{{ outside_result }}</td></tr>
+    </table>
+
+    <h4>4.1.3 详细说明</h4>
+    <p>1. 遥感核实边界面积 {{ ph(remote_area) }} 公顷（{{ ph(class_count) }} 地块）；申报边界面积须人工填入以核对面积一致性（实测&lt;设计时按实际面积核算）；</p>
+    <p>2. {{ boundary_offset_desc }}；</p>
+    <p>3. 边界内地块权属、永久基本农田、公益林/天然林等禁限开发地块须结合官方确权文件最终确认（工具不代替）。</p>
+
+    <h4>4.1.4 附图</h4>
+    {{ figure(annotated_png, '附图1：项目边界与遥感影像叠加图（边界青色轮廓 + 疑点框，四角与疑点框已注经纬度 %s）'|format(crs_label)) }}
+
+    <h3>4.2 土地利用合规性核查</h3>
+    <h4>4.2.1 核查内容</h4>
+    <p>1. 基线期：验证项目起始前土地利用状况，确认是否符合对应方法学的准入条件；</p>
+    <p>2. 核查期：验证项目实施后地类变化情况，确认造林/经营措施落地，核查是否存在违规地类转化。</p>
+    <p class="no-indent warning-text">【本节地类结构表须由具资质出具主体基于地类分类成果与外业核查回填；本工具不产出法定地类分类，仅提供变化检测线索（见 4.3）】</p>
+
+    <h4>4.2.2 基线期地类结构（{{ ph(baseline_year) }}年）</h4>
+    <table>
+      <tr><th>地类</th><th>面积（公顷）</th><th>占项目总面积比例</th><th>方法学符合性判定</th></tr>
+      {% for item in baseline_land_types %}
+      <tr><td>{{ item.type }}</td><td>{{ item.area }}</td><td>{{ item.ratio }}</td><td>{{ item.compliance }}</td></tr>
+      {% else %}
+      <tr><td colspan="4" class="placeholder td-left">待地类分类成果与外业核查回填（工具不代替）</td></tr>
+      {% endfor %}
+    </table>
+
+    <h4>4.2.3 地类变化合规判定</h4>
+    <p>1. 基线期土地利用符合性、不符合地块剔除情况，以地类分类成果与确权文件为准；</p>
+    <p>2. 核查期新增林地是否为项目造林/经营所致、有无违规非农化转化，须结合 4.3 变化检测线索现场核实；</p>
+    <p>3. 地类变化图斑明细表详见附件5。</p>
+
+    <h4>4.2.4 附图</h4>
+    <div class="figure-placeholder">附图2/3/4：基线期/核查期土地利用分布图、地类变化监测图（须机构基于分类成果出图）</div>
+
+    <div class="page-break"></div>
+
+    <h3>4.3 森林扰动与逆转风险核查</h3>
+    <h4>4.3.1 核查内容</h4>
+    <p>全面排查监测期内项目区森林扰动线索（NDVI 显著下降），辅助识别采伐、征占、火灾、病虫害等碳汇逆转风险，对应方法学的泄漏与逆转核查要求。扰动<span class="highlight">类型的最终定性须以现场核查为准</span>。</p>
+
+    <h4>4.3.2 扰动/疑点线索统计</h4>
+    <table>
+      <tr><th>风险等级</th><th>疑点数量（个）</th><th>SAR 佐证（结构性损毁）</th><th>说明</th></tr>
+      {% for item in disturbance_stats %}
+      <tr><td class="{{ item.cls }}">{{ item.level }}</td><td>{{ item.count }}</td><td>{{ item.sar }}</td><td class="td-left">{{ item.desc }}</td></tr>
+      {% else %}
+      <tr><td colspan="4">边界内未检出显著变化疑点（NDVI 稳定）。</td></tr>
+      {% endfor %}
+    </table>
+
+    <h4>4.3.3 重点扰动/疑点图斑明细（GNSS 坐标供现场靶向）</h4>
+    <table>
+      <tr><th>疑点编号</th><th>中心坐标(N, E)</th><th>ΔNDVI(均值)</th><th>强降像素占比</th><th>初步判定</th><th>置信/SAR佐证</th><th>外业核查状态</th></tr>
+      {% for item in disturbance_details %}
+      <tr>
+        <td><b>{{ item.id }}</b></td>
+        <td class="mono">{{ item.coord }}</td>
+        <td>{{ item.ndvi }}</td>
+        <td>{{ item.drop }}</td>
+        <td class="td-left">{{ item.reason }}</td>
+        <td class="td-left {{ item.conf_cls }}">{{ item.conf }}</td>
+        <td class="placeholder">待外业回填</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">无</td></tr>
+      {% endfor %}
+    </table>
+
+    <h4>4.3.4 逆转风险判定</h4>
+    <p>{{ disturbance_conclusion }}</p>
+    <p class="no-indent">所有疑点图斑均已纳入外业100%核查范围（见第5章），扰动性质（合规经营/已审批征占/非法毁林）以现场核查与审批文件为准。</p>
+
+    <h4>4.3.5 附图</h4>
+    {{ figure(monitoring_png, '附图5：监测期影像 + 疑点标注（本核算期，%s）'|format(crs_label)) }}
+    {{ figure(baseline_png, '附图6：基线期影像（项目前，供两期时相对比）') }}
+
+    <h3>4.4 植被长势与碳汇辅助验证</h3>
+    <h4>4.4.1 核查内容</h4>
+    <p>通过NDVI时序变化辅助验证林木生长状况，佐证碳汇增长的合理性，为DOE判断碳汇计量结果提供参考。</p>
+
+    <h4>4.4.2 长势监测结果（ΔNDVI 时序）</h4>
+    <table>
+      <tr><th>指标</th><th>数值</th><th>说明</th></tr>
+      <tr><td>ΔNDVI 均值（监测−基线）</td><td>{{ ndvi_change_mean }}</td><td>{{ ndvi_trend }}</td></tr>
+      <tr><td>ΔNDVI 范围</td><td>[{{ ndvi_change_min }}, {{ ndvi_change_max }}]</td><td>负值区=植被下降（见疑点）</td></tr>
+      <tr><td>影像幅面</td><td>{{ px_w }}×{{ px_h }} px</td><td>像元 ~{{ scale_m }}m</td></tr>
+    </table>
+
+    <h4>4.4.3 辅助验证结论</h4>
+    <p>1. 项目区整体 ΔNDVI {{ ndvi_trend }}，{{ ndvi_result }}；</p>
+    <p>2. 长势较差/下降区域集中于本报告列出的疑点斑块，须现场区分造林未成林、立地条件差与真实退化；</p>
+    <p class="warning-text no-indent">重要提示：本章为遥感辅助参考，不替代地面样地实测；碳储量最终核算严格以方法学规定的样地调查数据为准。生物量绝对精度不作为减排量核算依据。</p>
+
+    <h4>4.4.4 附图</h4>
+    <div class="figure-placeholder">附图7/8：植被长势分级图、NDVI时序变化曲线图（可选，机构出图）</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== 第5章 外业实地核查与精度验证 ==================== -->
+  <div class="chapter">
+    <h2>5 外业实地核查与精度验证</h2>
+    <p class="no-indent warning-text">【抽样方案由系统自动生成；现场核查数据、照片、精度结果为一票否决项，须由具备资质单位现场完成后回填，缺失驳回】</p>
+
+    <h3>5.1 外业核查方案</h3>
+    <p class="no-indent">严格执行林草行业强制标准：遥感内业解译为预判，最终判定必须以实地核查为准。</p>
+    <p>1. <span class="highlight">变化/疑点图斑</span>：{{ field_change_count }} 个 → 100% 现地核查（{{ field_change_rule }}），拍摄带GNSS坐标、时间戳的现场照片，填写核查记录表；</p>
+    <p>2. <span class="highlight">稳定林地抽样</span>：无变化的稳定林地小班按 ≥{{ field_stable_rate }}% 比例抽样核查（{{ field_terrain }}）；</p>
+    <p>3. <span class="highlight">核查内容</span>：核实图斑地类、优势树种、郁闭度、龄组、扰动原因、权属性质，修正内业误判、漏判。</p>
+
+    <h3>5.2 精度验证结果</h3>
+    <table>
+      <tr><th>精度指标</th><th>实测数值</th><th>行业合格标准</th><th>达标判定</th></tr>
+      <tr><td>地类总体分类精度</td><td class="placeholder">待外业回填</td><td>≥{{ field_accuracy }}%</td><td class="placeholder">待回填</td></tr>
+      <tr><td>Kappa系数</td><td class="placeholder">待外业回填</td><td>≥0.85</td><td class="placeholder">待回填</td></tr>
+      <tr><td>面积量算相对误差</td><td class="placeholder">待外业回填</td><td>≤5%</td><td class="placeholder">待回填</td></tr>
+      <tr><td>小班边界吻合度</td><td class="placeholder">待外业回填</td><td>≥90%</td><td class="placeholder">待回填</td></tr>
+    </table>
+
+    <h3>5.3 项目边界拐点坐标（{{ crs_label }}；供 §9.8 GNSS 现场定位核实）</h3>
+    <table>
+      <tr><th>地块</th><th>拐点</th><th>纬度 N</th><th>经度 E</th></tr>
+      {% for pt in boundary_points %}
+      <tr><td>{{ pt.block }}</td><td>{{ pt.id }}</td><td class="mono">{{ pt.lat }}</td><td class="mono">{{ pt.lon }}</td></tr>
+      {% else %}
+      <tr><td colspan="4">未提供边界矢量（本次用矩形 AOI）。</td></tr>
+      {% endfor %}
+      {% if boundary_points_truncated %}
+      <tr><td colspan="4" class="td-left">…（拐点较多，仅列前 {{ boundary_points|length }}；完整坐标见随附矢量文件 / 附件1）</td></tr>
+      {% endif %}
+    </table>
+
+    <h3>5.4 核查成果归档</h3>
+    <p class="no-indent">1. 外业核查点位表（含小班号、坐标、地类、核查结论、照片编号）详见附件6；</p>
+    <p class="no-indent">2. 带GNSS定位与时间戳的现场照片集详见附件7；</p>
+    <p class="no-indent">3. 精度验证混淆矩阵、误差分析报告详见附件8；</p>
+    <p class="no-indent">4. 所有外业材料均由核查人员签字、现场单位盖章确认。</p>
+  </div>
+
+  <!-- ==================== 第6章 合规性自检与风险提示 ==================== -->
+  <div class="chapter">
+    <h2>6 合规性自检与风险提示</h2>
+
+    <h3>6.1 四大硬性验收条件自检清单</h3>
+    <table>
+      <tr><th width="5%">序号</th><th width="25%">验收硬性条件</th><th width="12%">工具侧完成度</th><th width="58%">工具已做 ｜ 待机构补全</th></tr>
+      {% for item in compliance_checklist %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td class="td-left">{{ item.name }}</td>
+        <td class="{{ item.status_class }}">{{ item.status }}</td>
+        <td class="td-left">{{ item.desc }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="no-indent" style="text-indent:0;font-size:12px"><span class="st-full">✓</span>=工具侧完整满足；<span class="st-partial">◐</span>=工具已完成本侧、法定项须机构补全；<span class="st-none">⚠</span>=工具结构上不能提供、须具资质机构完成。<span class="warning-text">本工具为 DOE 辅助验证工具，不替代法定现场核查与地面实测，亦不构成合规出具主体——四项验收硬条件均须具资质出具主体最终完成方可通过审查。</span></p>
+
+    <h3>6.2 项目层面风险提示</h3>
+    <p>1. <span class="highlight">需进一步核实的疑点</span>：{{ risk_points }}</p>
+    <p>2. <span class="highlight">合规边界提示</span>：遥感解译仅为地物光谱特征判断，林地性质、权属、地类官方认定以自然资源/林草部门确权文件为准；</p>
+    <p>3. <span class="highlight">方法学适配提示</span>：本报告仅提供遥感佐证，项目是否符合方法学全部准入条件，需DOE结合权属、合规性文件综合判定。</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== 第7章 核查结论与工作建议 ==================== -->
+  <div class="chapter">
+    <h2>7 核查结论与工作建议</h2>
+
+    <h3>7.1 遥感核查综合结论</h3>
+    <p>1. <span class="highlight">边界一致性</span>：遥感核实边界面积 {{ ph(remote_area) }} 公顷；与申报面积一致性须人工核对（§9.8）。</p>
+    <p>2. <span class="highlight">土地合规性</span>：基线期准入符合性与地类变化合规性须结合地类分类成果与确权文件判定，本工具提供变化检测线索。</p>
+    <p>3. <span class="highlight">扰动与逆转</span>：{{ disturbance_conclusion }}</p>
+    <p>4. <span class="highlight">长势合理性</span>：项目区 ΔNDVI {{ ndvi_trend }}，{{ ndvi_result }}。</p>
+    <p><span class="warning-text">综上，本报告为遥感辅助意见，非法定核查结论</span>；项目边界一致性、实际造林面积、地类合规、样地复位率等以现场核查与地面实测为准。</p>
+
+    <h3>7.2 工作建议</h3>
+    <p>1. <span class="highlight">DOE核查建议</span>：建议现场重点核查本报告 4.3 列出的 {{ field_change_count }} 处疑点图斑（GNSS 坐标已给），核实相关审批手续与实际情况；</p>
+    <p>2. <span class="highlight">后续监测建议</span>：建议保持每年1次全覆盖遥感监测，扰动高发区加密至半年1次，及时发现逆转风险；</p>
+    <p>3. <span class="highlight">材料完善建议</span>：尽快完善外业核查材料归档，补充官方确权文件、林地审批手续，形成完整证据链。</p>
+  </div>
+
+  <!-- ==================== 第8章 附件清单 ==================== -->
+  <div class="chapter">
+    <h2>8 附件清单</h2>
+    <ol class="attachment-list">
+      <li>项目边界拐点坐标表（CGCS2000坐标系）{% if geotiff_filename %}、CGCS2000 GeoTIFF 成果（{{ geotiff_filename }}）{% endif %}</li>
+      <li>Sentinel-2 主源景ID清单与原始元数据（公开开放授权）</li>
+      <li>高分/吉林一号商业数据采购合同、授权书与发票复印件（如使用）<span class="placeholder">［机构归档］</span></li>
+      <li>所有影像原始元数据文件、景ID清单</li>
+      <li>地类变化/森林扰动图斑明细表</li>
+      <li>外业核查点位坐标与记录表 <span class="placeholder">［外业回填］</span></li>
+      <li>外业现场照片集（带定位与时间戳）<span class="placeholder">［外业回填］</span></li>
+      <li>精度验证混淆矩阵与误差分析报告 <span class="placeholder">［外业回填］</span></li>
+      <li>出具单位测绘资质证书复印件 <span class="placeholder">［机构提供］</span></li>
+      <li>各专题高清矢量图件（SHP/GeoTIFF格式）</li>
+      <li>林地权属证明、审批文件复印件 <span class="placeholder">［机构归档］</span></li>
+      <li>项目设计文件相关页复印件</li>
+    </ol>
+  </div>
+
+  <!-- ==================== 第9章 签署页 ==================== -->
+  <div class="sign-page">
+    <h2 style="text-align: center; border: none; margin-bottom: 40px;">签署页</h2>
+    <table class="sign-table">
+      <tr><td class="sign-label">出具单位</td><td>（单位公章）</td></tr>
+      <tr><td class="sign-label">测绘资质证书编号</td><td>摄影测量与遥感专业：{{ ph(survey_qualification_no, '__________') }}</td></tr>
+      <tr><td class="sign-label">测绘成果专用章</td><td><span class="placeholder">（加盖处，工具不代替）</span></td></tr>
+      <tr><td class="sign-label">遥感分析（工具自动）</td><td>CarbonEye 遥感辅助验证 ｜ 存证哈希：{{ ph(provenance_hash, '（见系统留痕）') }}</td></tr>
+      <tr><td class="sign-label">技术负责人</td><td>签字：____________________ &nbsp;&nbsp;&nbsp; 日期：{{ ph(sign_date, '__________') }}</td></tr>
+      <tr><td class="sign-label">审核人</td><td>签字：____________________ &nbsp;&nbsp;&nbsp; 日期：{{ ph(sign_date, '__________') }}</td></tr>
+      <tr><td class="sign-label">项目负责人</td><td>签字：____________________ &nbsp;&nbsp;&nbsp; 日期：{{ ph(sign_date, '__________') }}</td></tr>
+    </table>
+    <p class="no-indent" style="margin-top:30px;font-size:12px;color:#555">本报告基于 Sentinel-2 遥感影像与 NDVI 时序变化分析（相对变化，不依赖绝对生物量精度），全过程可复现、可追溯（影像时间窗 / 边界 / 参数）。变化检测采用光学 NDVI 时序 + 网格像素占比法。生成：CarbonEye 遥感辅助验证网关。</p>
+  </div>
+
+</body>
+
+</html>

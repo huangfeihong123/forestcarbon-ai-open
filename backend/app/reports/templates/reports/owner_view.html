@@ -1,0 +1,119 @@
+{% extends "base_report.html" %}
+
+{# 业主管理摘要：暖棕主题（由 context 注入 multiview._THEME["owner"]），天然精简模式，
+   无需 report_mode 开关——只给业主看得懂的结论/风险/下一步，不铺技术细节。 #}
+{% block report_title %}林业碳汇项目遥感监测·管理摘要{% endblock %}
+
+{% block custom_style %}
+.kpi-row { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.kpi-row td {
+    width: 33.33%;
+    text-align: center;
+    padding: 18px 10px;
+    border: 1px solid #e5d5c0;
+    mso-border-alt: 1px solid #e5d5c0;
+    background: #faf6f0;
+}
+.kpi-row .num { font-size: 26pt; font-weight: bold; color: {{ theme_dark }}; }
+.kpi-row .lbl { font-size: 10pt; color: #777; margin-top: 4px; }
+.summary-box {
+    background: #faf6f0;
+    border-left: 4px solid {{ theme_main }};
+    mso-border-left-alt: 4px solid {{ theme_main }};
+    padding: 14px 18px;
+    margin: 14px 0;
+}
+{% endblock %}
+
+{% block main_content %}
+<!-- 封面页 -->
+<div class="page cover">
+    <div class="logo">Forest<span>Carbon</span>.AI</div>
+    <div class="title-main">林业碳汇项目<br>遥感监测 · 管理摘要</div>
+    <div class="title-sub">面向项目业主 / 管理方</div>
+    <div class="divider"></div>
+    <div class="info">
+        <strong>项目名称：</strong>{{ project.name }}<br>
+        <strong>项目业主：</strong>{{ project.owner }}<br>
+        <strong>评估时相：</strong>{{ project.time_range }}<br>
+        <strong>报告日期：</strong>{{ report.date }}
+    </div>
+    <div class="footer-note">
+        ⚠️ 本摘要为遥感辅助监测结果，供项目管理参考；<br>
+        碳汇量核定与合规结论以法定核查及主管部门认定为准。
+    </div>
+</div>
+
+<!-- 管理摘要页 -->
+<div class="page">
+    <div class="header">
+        <div class="brand">Forest<span>Carbon</span>.AI</div>
+        <div class="meta">管理摘要 · 第页<br>{{ report.id }}</div>
+    </div>
+    <h2>一、项目遥感监测概览</h2>
+    <table class="kpi-row">
+        <tr>
+            <td><div class="num">{{ boundary.measured_area }}</div><div class="lbl">遥感实测面积 (ha)</div></td>
+            <td><div class="num">{{ anomalies|length }}</div><div class="lbl">变化疑点 (处)</div></td>
+            <td><div class="num">{{ anomalies|selectattr('risk','equalto','高')|list|length }}</div><div class="lbl">高风险疑点 (处)</div></td>
+        </tr>
+    </table>
+
+    {% if annotated_png or monitoring_png or baseline_png %}
+    <h3>本期遥感监测影像</h3>
+    <div style="text-align:center;margin:10px 0;">
+        {% if baseline_png %}<div style="margin-bottom:12px;"><img src="{{ baseline_png }}" style="width:100%;max-width:620px;border:1px solid #ccc;" alt="基线期影像"><div style="font-size:10pt;color:#666;margin-top:4px;">基线期影像（项目实施前）</div></div>{% endif %}
+        {% if monitoring_png %}<div style="margin-bottom:12px;"><img src="{{ monitoring_png }}" style="width:100%;max-width:620px;border:1px solid #ccc;" alt="监测期影像"><div style="font-size:10pt;color:#666;margin-top:4px;">监测期影像（本期）</div></div>{% endif %}
+        {% if annotated_png %}<div style="margin-bottom:12px;"><img src="{{ annotated_png }}" style="width:100%;max-width:620px;border:1px solid #ccc;" alt="边界叠加+疑点标注"><div style="font-size:10pt;color:#666;margin-top:4px;">边界叠加 + 变化疑点标注（青线 = 边界，红/黄框 = 疑点）</div></div>{% endif %}
+    </div>
+    {% endif %}
+
+    <h3>二、本期结论</h3>
+    <div class="summary-box">
+        {% if anomalies|length == 0 %}
+        ✅ 本期遥感监测未发现项目边界内显著变化疑点，植被长势总体稳定，未见明显扰动/毁林线索。
+        {% else %}
+        ⚠️ 本期遥感监测在项目边界内发现 <strong>{{ anomalies|length }}</strong> 处变化疑点（其中高风险
+        <strong>{{ anomalies|selectattr('risk','equalto','高')|list|length }}</strong> 处），已列入现场核查清单，
+        建议优先核实，排除毁林/退化风险，避免影响碳汇计入。
+        {% endif %}
+    </div>
+
+    <h3>三、疑点位置一览</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>编号</th><th>风险等级</th><th>中心坐标</th><th>建议动作</th></tr></thead>
+            <tbody>
+                {% for a in anomalies %}
+                <tr>
+                    <td><strong>RS-{{ a.id }}</strong></td>
+                    <td><span class="tag tag-{% if a.risk == '高' %}red{% elif a.risk == '中' %}yellow{% else %}green{% endif %}">{{ a.risk }}</span></td>
+                    <td><span class="coordinates">{{ a.lat }}, {{ a.lon }}</span></td>
+                    <td>{{ a.action }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">无</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3>四、下一步建议</h3>
+    <ul style="padding-left:24px;line-height:2;">
+        <li>对高/中风险疑点安排现场核查，留存 GNSS 定位与照片；</li>
+        <li>保持每年 1 次全覆盖遥感监测，扰动高发区加密；</li>
+        <li>及时归档权属、作业设计等法定材料，为审定/核查做准备。</li>
+    </ul>
+
+    <div class="disclaimer" style="margin-top:30px;">
+        <strong>⚠️ 声明</strong><br>
+        本摘要由 ForestCarbon.AI 平台基于公开卫星影像自动生成，为遥感辅助监测结果，
+        不替代法定现场核查与地面实测，不构成对项目减排量的最终认定。
+    </div>
+
+    <div class="footer">
+        <span>ForestCarbon.AI · 业主管理摘要</span>
+        <span class="page-num"></span>
+    </div>
+</div>
+{% endblock %}

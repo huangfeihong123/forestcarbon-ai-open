@@ -1,0 +1,2 @@
+feedback_id,project_id,category,severity,linked_object,description,proposed_action,status
+F001,demo-project,report,medium,section.boundary-summary,需要补充人工核查提示,update-template,open

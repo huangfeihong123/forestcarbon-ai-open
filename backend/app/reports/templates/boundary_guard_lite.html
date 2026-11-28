@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>【安全审计报告】边界卫士 Lite</title>
+  <!-- 字体本地系统栈：不外链 Google Fonts（此前 WeasyPrint 每次拉字体致 PDF ~50s + 离线不可用）-->
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #f0fdfa;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-dark: #0f172a;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: #f8fafc;
+      margin: 0;
+      padding: 40px 20px;
+    }
+
+    .report-card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 48px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+    }
+
+    header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .logo-area {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0 0 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: #f1f5f9;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .disclaimer-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 32px 0;
+      font-size: 0.9rem;
+    }
+
+    .disclaimer-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 40px 0 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .availability-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .availability-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .availability-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-good { background: #dcfce7; color: #15803d; }
+    .status-limited { background: #fef3c7; color: #b45309; }
+    .status-critical { background: #fee2e2; color: #b91c1c; }
+    .status-fallback { background: #f1f5f9; color: #475569; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    th {
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-dark);
+      font-weight: 600;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #fafafa;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-high { background: #fee2e2; color: #ef4444; }
+    .badge-medium { background: #fef3c7; color: #f59e0b; }
+    .badge-low { background: #e0f2fe; color: #0284c7; }
+
+    ul {
+      padding-left: 20px;
+      margin-top: 12px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="report-card">
+    <header>
+      <div class="logo-area">ForestCarbon Space-Auditor</div>
+      <h1>边界变化安全审计报告 (Boundary Guard Lite)</h1>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">项目名称</span>
+          <span class="meta-value">{{ summary.project_name }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">方法学标准</span>
+          <span class="meta-value">{{ summary.standard }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">配置严格度</span>
+          <span class="meta-value">{{ summary.strictness_mode.value }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">审计模板版本</span>
+          <span class="meta-value">{{ summary.template_version }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="disclaimer-box">
+      <strong>合规辅助说明与法律免责声明：</strong>
+      本报告由 ForestCarbon 智能算法辅助引擎基于雷达和光学多源遥感数据自动生成，仅用作第三方项目前置审查与辅助佐证，不代替任何法定机构进行的现场地面实测、权属文件审计与减排量正式裁定。
+    </div>
+
+    <h2>数据可用性分析 (Data Availability)</h2>
+    <div class="availability-grid">
+      <div class="availability-card">
+        <h4>光学有效性 (Sentinel-2)</h4>
+        <span class="status-pill status-{{ summary.data_availability.optical_status }}">
+          {% if summary.data_availability.optical_status == 'good' %}
+            光学充足 (Good)
+          {% elif summary.data_availability.optical_status == 'limited' %}
+            光学受限 (Limited)
+          {% else %}
+            严重受限 (Critical)
+          {% endif %}
+        </span>
+      </div>
+      <div class="availability-card">
+        <h4>雷达有效性 (Sentinel-1)</h4>
+        <span class="status-pill status-{{ summary.data_availability.sar_status }}">
+          {% if summary.data_availability.sar_status == 'good' %}
+            极化充足 (Good)
+          {% elif summary.data_availability.sar_status == 'enhanced' %}
+            极化增强 (Enhanced)
+          {% else %}
+            后备激活 (Fallback)
+          {% endif %}
+        </span>
+      </div>
+      <div class="availability-card">
+        <h4>决策主力源</h4>
+        <div style="font-weight: 600; color: var(--primary); font-size: 0.95rem; margin-top: 6px;">
+          {{ summary.data_availability.primary_source }}
+        </div>
+      </div>
+    </div>
+
+    <h2>异常与风险斑块清单 (Anomalies Checklists)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 80px;">斑块ID</th>
+          <th style="width: 140px;">地理坐标</th>
+          <th style="width: 100px;">风险等级</th>
+          <th>扰动成因与规则评估</th>
+          <th>DOE 现场核查建议</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in summary.anomalies %}
+        <tr>
+          <td style="font-weight: bold; color: var(--text-dark);">{{ item.anomaly_id }}</td>
+          <td style="font-family: monospace; font-size: 0.8rem;">
+            {% if item.lat and item.lon %}
+              ({{ item.lat|round(4) }}, {{ item.lon|round(4) }})
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ item.risk_level }}">{{ item.risk_level|upper }}</span>
+          </td>
+          <td>{{ item.reason }}</td>
+          <td style="color: var(--primary); font-weight: 500;">{{ item.recommended_action }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>人工辅助审核提示</h2>
+    <ul>
+    {% for note in summary.review_notes %}
+      <li>{{ note }}</li>
+    {% endfor %}
+    </ul>
+
+    <footer>
+      本审计档案由 ForestCarbon 智能核查网关自动封包存盘。数据记录防篡改哈希签名安全保护中。
+    </footer>
+  </div>
+</body>
+</html>

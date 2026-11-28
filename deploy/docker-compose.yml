@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: forestcarbon-open:latest
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - fc_artifacts:/app/artifacts
+      - ../google_key:/app/google_key:ro
+    restart: unless-stopped
+
+volumes:
+  fc_artifacts:
